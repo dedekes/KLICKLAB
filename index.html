@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>KlickLab ASMR Studio</title>
 <style>
 *{box-sizing:border-box}
@@ -99,7 +101,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
 <div id="outWrap" style="display:none">
   <div class="card"><h3>1. Loop Hook, Storyboard &amp; Checklist</h3><pre id="outStory"></pre><button type="button" class="cp" id="btnCpStory">Copy Hook &amp; Storyboard</button></div>
   <div class="card"><h3>2. 6 Prompt Gambar, Video (T2V) &amp; I2V Motion</h3><div id="outPrompts"></div></div>
-  <div class="card"><h3>3. Caption &amp; Hashtag</h3><pre id="outTag"></pre><button type="button" class="cp" id="btnCpTag">Copy Caption &amp; Hashtag</button></div>
+  <div class="card"><h3>3. Caption, Hashtag &amp; Pinned Comment</h3><pre id="outTag"></pre><button type="button" class="cp" id="btnCpTag">Copy Caption &amp; Hashtag</button></div>
+  <div class="card"><h3>4. On-Screen Caption, Foley &amp; SFX CapCut</h3><pre id="outScript"></pre><button type="button" class="cp" id="btnCpScript">Copy Caption &amp; SFX</button></div>
 </div>
 
 <script>
@@ -153,6 +156,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     document.getElementById("outWrap").style.display="block";
     document.getElementById("outStory").textContent=(d.story||d.raw||"")+(d.sfx?"\n\n[CAPCUT SFX]\n"+d.sfx:"");
     document.getElementById("outTag").textContent=d.tag||"";
+    document.getElementById("outScript").textContent=d.script||"";
     var box=document.getElementById("outPrompts");box.innerHTML="";
     (Array.isArray(d.prompts)?d.prompts:[]).forEach(function(p,idx){
       var im=(p&&p.img)||"",vd=(p&&p.vid)||"",i2=(p&&p.i2v)||vd;
@@ -226,6 +230,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
   document.getElementById("hSearch").oninput=drawHist;
   document.getElementById("btnCpStory").onclick=function(){copyText(document.getElementById("outStory").textContent,this);};
   document.getElementById("btnCpTag").onclick=function(){copyText(document.getElementById("outTag").textContent,this);};
+  document.getElementById("btnCpScript").onclick=function(){copyText(document.getElementById("outScript").textContent,this);};
   document.getElementById("b").onclick=function(){
     var btn=this,c=CFG[cur]||CFG.car;
     var subj=(document.getElementById("subj").value||"").trim()||c.def;
