@@ -1,16 +1,11 @@
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ raw: "Method not allowed" });
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 50000);
-
   try {
-    const { mode, subj, cond, style, scOpt, extraNote, provider, apiKey, baseUrl, model } = req.body || {};
+    const { mode, subj, cond, style, scOpt, extraNote, provider, apiKey, model } = req.body || {};
     const key = (apiKey || process.env.AI_API_KEY || "").trim();
-    if (!key) {
-      clearTimeout(timer);
-      return res.status(200).json({ raw: "Masukkan API Key terlebih dahulu di bagian Pengaturan API di atas." });
-    }
+    const prov = (provider || process.env.AI_PROVIDER || "gemini").trim();
+    if (!key) return res.status(200).json({ raw: "API Key server belum dipasang di Vercel Environment Variables (AI_API_KEY)." });
 
     const extraLine = extraNote ? `Additional Details / Special Request (MUST incorporate faithfully across relevant scenes): ${extraNote}\n` : "";
     const loopAndCheckRule = `Include inside "story":
@@ -62,61 +57,19 @@ ${loopAndCheckRule}
 Return ONLY valid JSON (no markdown fences) with exact keys:
 {"story":"...",${pSchema},"tag":"caption + 5 hashtags"}`;
 
-    let cleanTxt = "";
+    const mName = (model || "gemini-2.5-flash").trim();
+    const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json" }
+      })
+    });
+    const gData = await gRes.json();
+    if (!gRes.ok) return res.status(200).json({ raw: "Gemini API Error (" + gRes.status + "):\n" + JSON.stringify(gData, null, 2) });
 
-    if ((provider || "gemini") === "gemini") {
-      const mName = (model || "gemini-2.5-flash").trim();
-      const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: "POST",
-        signal: ctrl.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      });
-      const gData = await gRes.json();
-      clearTimeout(timer);
-      if (!gRes.ok) return res.status(200).json({ raw: "Gemini API Error (" + gRes.status + "):\n" + JSON.stringify(gData, null, 2) });
-      cleanTxt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(gData);
-    } else {
-      const bUrl = (baseUrl || "https://jarvisai.to/v1").replace(/\/+$/, "");
-      const mName = (model || "gpt-6.1-sol").trim();
-      const oRes = await fetch(`${bUrl}/responses`, {
-        method: "POST",
-        signal: ctrl.signal,
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + key,
-          "x-api-key": key,
-          "User-Agent": "codex_cli_rs/0.177.4",
-          "x-openai-actor-authorization": "local-image-extension"
-        },
-        body: JSON.stringify({
-          model: mName,
-          input: [{ role: "user", content: prompt }],
-          stream: true
-        })
-      });
-      const rawOut = await oRes.text();
-      clearTimeout(timer);
-      if (!oRes.ok) return res.status(200).json({ raw: "API Error (" + oRes.status + "):\n" + rawOut.slice(0, 600) });
-
-      let txt = "";
-      for (const bl of rawOut.split(/\n\n+/)) {
-        const m = bl.match(/data:\s*([\s\S]+)/);
-        if (!m) continue;
-        try {
-          const d = JSON.parse(m[1].trim());
-          if (d.delta) txt += d.delta;
-          else if (d.type === "response.output_text.done" && d.text && !txt) txt = d.text;
-          else if (d.choices?.[0]?.delta?.content) txt += d.choices[0].delta.content;
-        } catch {}
-      }
-      cleanTxt = txt || rawOut;
-    }
-
-    cleanTxt = cleanTxt.replace(/```json|```/gi, "").trim();
+    let cleanTxt = (gData?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(gData)).replace(/```json|```/gi, "").trim();
     const jm = cleanTxt.match(/\{[\s\S]*\}/);
     let obj = { raw: cleanTxt };
     if (jm) {
@@ -125,10 +78,6 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
     }
     return res.status(200).json(obj);
   } catch (e) {
-    clearTimeout(timer);
-    const msg = e.name === "AbortError"
-      ? "Timeout 50 detik: Server jarvisai.to tidak membalas. Coba ganti Provider AI ke Google Gemini (gratis & respons 3-5 detik)."
-      : "Server Error: " + e.message;
-    return res.status(200).json({ raw: msg });
+    return res.status(200).json({ raw: "Server Error: " + e.message });
   }
 };
