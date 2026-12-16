@@ -1,10 +1,16 @@
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ raw: "Method not allowed" });
 
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 50000);
+
   try {
     const { mode, subj, cond, style, scOpt, extraNote, provider, apiKey, baseUrl, model } = req.body || {};
     const key = (apiKey || process.env.AI_API_KEY || "").trim();
-    if (!key) return res.status(200).json({ raw: "Masukkan API Key terlebih dahulu di bagian Pengaturan API di atas." });
+    if (!key) {
+      clearTimeout(timer);
+      return res.status(200).json({ raw: "Masukkan API Key terlebih dahulu di bagian Pengaturan API di atas." });
+    }
 
     const extraLine = extraNote ? `Additional Details / Special Request (MUST incorporate faithfully across relevant scenes): ${extraNote}\n` : "";
     const loopAndCheckRule = `Include inside "story":
@@ -62,6 +68,7 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
       const mName = (model || "gemini-2.5-flash").trim();
       const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(key)}`, {
         method: "POST",
+        signal: ctrl.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
@@ -69,6 +76,7 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
         })
       });
       const gData = await gRes.json();
+      clearTimeout(timer);
       if (!gRes.ok) return res.status(200).json({ raw: "Gemini API Error (" + gRes.status + "):\n" + JSON.stringify(gData, null, 2) });
       cleanTxt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(gData);
     } else {
@@ -76,6 +84,7 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
       const mName = (model || "gpt-6.1-sol").trim();
       const oRes = await fetch(`${bUrl}/responses`, {
         method: "POST",
+        signal: ctrl.signal,
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + key,
@@ -90,6 +99,7 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
         })
       });
       const rawOut = await oRes.text();
+      clearTimeout(timer);
       if (!oRes.ok) return res.status(200).json({ raw: "API Error (" + oRes.status + "):\n" + rawOut.slice(0, 600) });
 
       let txt = "";
@@ -115,6 +125,10 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
     }
     return res.status(200).json(obj);
   } catch (e) {
-    return res.status(200).json({ raw: "Server Error: " + e.message });
+    clearTimeout(timer);
+    const msg = e.name === "AbortError"
+      ? "Timeout 50 detik: Server jarvisai.to tidak membalas. Coba ganti Provider AI ke Google Gemini (gratis & respons 3-5 detik)."
+      : "Server Error: " + e.message;
+    return res.status(200).json({ raw: msg });
   }
 };
