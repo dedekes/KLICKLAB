@@ -64,7 +64,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     <label for="apiProv">Provider AI</label>
     <select id="apiProv">
       <option value="gemini">Google Gemini (Gratis via Google AI Studio)</option>
-      <option value="openai">Custom / JarvisAI / OpenAI Compatible</option>
+      <option value="openai">Custom / JarvisAI (/v1/responses)</option>
     </select>
     <label for="apiKey">API Key (Tersimpan otomatis di browser HP kamu)</label>
     <input id="apiKey" type="password" placeholder="Tempel API Key di sini...">
@@ -127,6 +127,20 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     carreview:{ph:"Nama mobil miniatur 1:64",def:"1991 White Suzuki Katana SJ410 1:64",ideas:["1991 White Suzuki Katana SJ410 1:64","1995 Porsche 911 GT2 1:64","1999 Nissan Skyline GT-R R34 1:64"],conds:["Mint Collector Die-Cast","Custom Modified Build","Vintage Scale Model","Side-by-Side Stock vs Custom","Off-Road 4x4 Scale Build"],styles:["Warm Studio Macro Showcase","Mechanical & Suspension Focus","Paint Depth & Trim Macro Tour","Unboxing & First Touch Showcase"]},
     realmod:{ph:"Nama mobil asli 1:1 (cth: 1991 White Suzuki Katana SJ410)",def:"1991 White Suzuki Katana SJ410",ideas:["1991 White Suzuki Katana SJ410","1995 Toyota Land Cruiser Prado 70","1992 Honda Civic Hatchback"],conds:["Boxy Off-Road Conversion","Full Exterior Livery Decal & Vinyl Wrap","Wheel, Lift Kit & Chunky A/T Tire Upgrade","Front Bullbar, Snorkel & Square LED Install","Interior Cockpit & Shifter Upgrade"],styles:["Real Home Garage Workshop","Professional Customizing Bay","Driveway DIY Build","Night Garage Work-Light Session"]},
     realreview:{ph:"Nama mobil asli 1:1 yang direview",def:"1991 White Suzuki Katana SJ410 Custom",ideas:["1991 White Suzuki Katana SJ410 Custom","1990s Classic 4x4 Off-Road SUV","1989 Vintage Manual Coupe"],conds:["Full 1:1 Walkaround, Hood Pop & Cold Start ASMR","Custom Exterior & Off-Road Build Showcase","Interior & Cockpit Tactile Tour","4x4 Undercarriage & Suspension Inspection","Paint Wash, Polish & Detailing ASMR"],styles:["Authentic Garage / Driveway Daylight","Golden Hour Rim-Lit Showcase","Moody Night Garage & LED Focus","Outdoor Gravel / Trail Walkaround"]}
+  };
+  var MODE_DESC={
+    car:"1:64 Diecast Car Customization on green self-healing cutting mat with warm side desk lamp",
+    beast:"Bio-Mechanical Dinosaur/Animal Figure Armor Build on green self-healing cutting mat with warm side desk lamp",
+    restore:"Satisfying ASMR Toy Restoration (peeling/sanding/polishing rust & mud to mint finish) on green cutting mat",
+    antique:"Satisfying ASMR Vintage/Small Item Restoration on green cutting mat",
+    tinyfix:"Miniature Tiny-Fix ASMR Repair with precision micro tools on green cutting mat",
+    slicing:"Hyper-Realistic Tactile Slicing ASMR with sharp blade physics on green cutting mat",
+    nature:"Hyper-Realistic Nature & Atmospheric ASMR (dew, stream, forest breeze, macro droplets)",
+    rain:"Hyper-Realistic Cozy Rain ASMR (heavy droplets, wet reflections, authentic shelter foley)",
+    transform:"Mechanical Toy Transformation ASMR (physical brass gears, sliding rails, click-locks, zero CGI morphing)",
+    carreview:"Tactile ASMR 1:64 Scale Car Review & Inspection on green cutting mat",
+    realmod:"Full-Scale 1:1 Real Car Garage Modification & Installation (real garage/driveway, real wrenches/ratchets, NO cutting mat)",
+    realreview:"Full-Scale 1:1 Real Automotive Review & Mechanical ASMR (real garage/road, real steel handles/hood/engine bay, NO cutting mat)"
   };
   var cur="car";
   function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -216,6 +230,46 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     var go=(typeof open==="boolean")?open:!drw.classList.contains("open");
     drw.classList.toggle("open",go);ov.classList.toggle("open",go);if(go)drawHist();
   }
+  function buildPrompt(subj,cond,style,scOpt,extraNote){
+    var extraLine=extraNote?("Additional Details / Special Request (MUST incorporate faithfully across relevant scenes): "+extraNote+"\n"):"";
+    return "Create a hyper-realistic 9:16 vertical (20s) ASMR video pack for US/EU Facebook Reels.\n"+
+      "Category: "+(MODE_DESC[cur]||cur)+"\n"+
+      "Subject: "+subj+"\n"+
+      "Condition/Focus: "+(cond||"Standard")+"\n"+
+      "Style/Environment: "+style+"\n"+
+      "Scene Flow Preference: "+(scOpt||"AUTO")+"\n"+extraLine+
+      "STRICT REALISM & CONTINUITY RULES:\n"+
+      "1) Candid handheld smartphone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.\n"+
+      "2) INDONESIAN HAND & SKIN TONE LOCK: Whenever human hands/fingers appear in ANY 'img', 'vid', or 'i2v' prompt, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.\n"+
+      "3) ANTI-GLITCH & SINGLE-INSTANCE LOCK: Every part/wheel/decal/tape MUST be physically held or moved by fingers/tweezers (never floating or snapping on its own). Keep single-instance object continuity across Scenes 1-6.\n"+
+      "4) SCENE 6 CONSTRAINT: Cinematic 9:16 macro/low-angle hero reveal shot suitable as an opening visual hook & seamless loop payoff, smooth camera glide only, ZERO hand motion, ZERO morphing.\n"+
+      "5) End EVERY 'img', 'vid', and 'i2v' prompt with: \"Avoid: extra fingers, deformed hands, skin tone shift, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover, repetitive back-and-forth motion.\"\n"+
+      "6) CAPTION & HASHTAG RULES: 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels).\n\n"+
+      "Include inside \"story\":\n"+
+      "1) ON-SCREEN HOOK (max 5 words) + LOOP HOOK PAYOFF\n"+
+      "2) 6-Scene Storyboard (0:00-0:20)\n"+
+      "3) REAL-PROCESS CHECKLIST (4 short checks).\n\n"+
+      "Return ONLY valid JSON (no markdown fences) with exact keys:\n"+
+      "{\"story\":\"...\",\"prompts\":["+
+      "{\"img\":\"Scene 1 70-95 word still photo prompt\",\"vid\":\"Scene 1 70-95 word motion & ASMR audio prompt (0:00-0:03)\",\"i2v\":\"Scene 1 45-60 word motion-only prompt\"},"+
+      "{\"img\":\"Scene 2 70-95 word still photo prompt\",\"vid\":\"Scene 2 70-95 word motion & ASMR audio prompt (0:03-0:06)\",\"i2v\":\"Scene 2 45-60 word motion-only prompt\"},"+
+      "{\"img\":\"Scene 3 70-95 word still photo prompt\",\"vid\":\"Scene 3 70-95 word motion & ASMR audio prompt (0:06-0:10)\",\"i2v\":\"Scene 3 45-60 word motion-only prompt\"},"+
+      "{\"img\":\"Scene 4 70-95 word still photo prompt\",\"vid\":\"Scene 4 70-95 word motion & ASMR audio prompt (0:10-0:14)\",\"i2v\":\"Scene 4 45-60 word motion-only prompt\"},"+
+      "{\"img\":\"Scene 5 70-95 word still photo prompt\",\"vid\":\"Scene 5 70-95 word motion & ASMR audio prompt (0:14-0:17)\",\"i2v\":\"Scene 5 45-60 word motion-only prompt\"},"+
+      "{\"img\":\"Scene 6 70-95 word final hero reveal still photo prompt\",\"vid\":\"Scene 6 70-95 word cinematic 9:16 macro reveal shot for opening hook & loop (0:17-0:20)\",\"i2v\":\"Scene 6 45-60 word smooth camera-only reveal motion with zero hand motion\"}"+
+      "],\"tag\":\"caption + 5 hashtags\"}";
+  }
+  function parseJsonSafe(cleanTxt){
+    cleanTxt=String(cleanTxt||"").replace(/```json|```/gi,"").trim();
+    var jm=cleanTxt.match(/\{[\s\S]*\}/);
+    var obj={raw:cleanTxt};
+    if(jm){
+      try{obj=JSON.parse(jm[0]);}
+      catch(e){try{obj=JSON.parse(jm[0].replace(/,[\s]*([}\]])/g,"$1"));}catch(e2){}}
+    }
+    return obj;
+  }
+
   document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){setMode(t.getAttribute("data-mode"));};});
   document.getElementById("btnRnd").onclick=function(){var pool=(CFG[cur]&&CFG[cur].ideas)||CFG.car.ideas;var inp=document.getElementById("subj");inp.value=pool[Math.floor(Math.random()*pool.length)];};
   document.getElementById("btnOpenDrw").onclick=function(){toggleDrw(true);};
@@ -224,32 +278,84 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
   document.getElementById("hSearch").oninput=drawHist;
   document.getElementById("btnCpStory").onclick=function(){copyText(document.getElementById("outStory").textContent,this);};
   document.getElementById("btnCpTag").onclick=function(){copyText(document.getElementById("outTag").textContent,this);};
+
   document.getElementById("b").onclick=function(){
     var btn=this,c=CFG[cur]||CFG.car;
+    var key=(document.getElementById("apiKey").value||"").trim();
+    if(!key){
+      document.getElementById("apiBox").classList.add("open");
+      document.getElementById("outWrap").style.display="block";
+      document.getElementById("outStory").textContent="Masukkan API Key terlebih dahulu di bagian Pengaturan API di atas.";
+      return;
+    }
+    var prov=document.getElementById("apiProv").value;
+    var baseUrl=(document.getElementById("apiBase").value||"https://jarvisai.to/v1").replace(/\/+$/,"");
+    var model=(document.getElementById("apiModel").value||(prov==="gemini"?"gemini-2.5-flash":"gpt-6.1-sol")).trim();
     var subj=(document.getElementById("subj").value||"").trim()||c.def;
     var cond=c.conds?document.getElementById("cond").value:"";
     var style=document.getElementById("st").value||c.styles[0];
     var scOpt=document.getElementById("scOpt").value||"AUTO";
     var extraNote=(document.getElementById("extraNote").value||"").trim();
-    var old=btn.textContent;btn.disabled=true;btn.textContent="Sedang Meracik Prompt...";
-    fetch("/api/gen",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        mode:cur,subj:subj,cond:cond,style:style,scOpt:scOpt,extraNote:extraNote,
-        provider:document.getElementById("apiProv").value,
-        apiKey:document.getElementById("apiKey").value,
-        baseUrl:document.getElementById("apiBase").value,
-        model:document.getElementById("apiModel").value
-      })
-    })
-      .then(function(r){return r.json();})
-      .then(function(d){
-        renderResult(d);
+    var prompt=buildPrompt(subj,cond,style,scOpt,extraNote);
+
+    var old=btn.textContent;btn.disabled=true;
+    var sec=0;
+    var iv=setInterval(function(){sec++;btn.textContent="Meracik Prompt... ("+sec+"d)";},1000);
+    var ctrl=new AbortController();
+    var to=setTimeout(function(){ctrl.abort();},60000);
+
+    var finish=function(d){
+      renderResult(d);
+      if(d&&d.prompts){
         var h=getHist();h.unshift({id:"h_"+Date.now(),title:subj+" - "+style,badge:(BADGES[cur]||cur)+" | "+scOpt,mode:cur,data:d,pinned:false});saveHist(h);
+      }
+    };
+
+    var reqPromise;
+    if(prov==="gemini"){
+      reqPromise=fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key),{
+        method:"POST",signal:ctrl.signal,
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json"}})
+      }).then(function(r){return r.text().then(function(t){
+        if(!r.ok)return {raw:"Gemini HTTP "+r.status+":\n"+t.slice(0,600)};
+        var g=JSON.parse(t);
+        var txt=(g&&g.candidates&&g.candidates[0]&&g.candidates[0].content&&g.candidates[0].content.parts&&g.candidates[0].content.parts[0]&&g.candidates[0].content.parts[0].text)||t;
+        return parseJsonSafe(txt);
+      });});
+    }else{
+      reqPromise=fetch(baseUrl+"/responses",{
+        method:"POST",signal:ctrl.signal,
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+key,"x-api-key":key},
+        body:JSON.stringify({model:model,input:[{role:"user",content:prompt}],stream:true})
+      }).then(function(r){return r.text().then(function(rawOut){
+        if(!r.ok)return {raw:"JarvisAI HTTP "+r.status+":\n"+rawOut.slice(0,600)};
+        var txt="";
+        rawOut.split(/\n\n+/).forEach(function(bl){
+          var m=bl.match(/data:\s*([\s\S]+)/);if(!m)return;
+          try{
+            var d=JSON.parse(m[1].trim());
+            if(d.delta)txt+=d.delta;
+            else if(d.type==="response.output_text.done"&&d.text&&!txt)txt=d.text;
+            else if(d.choices&&d.choices[0]&&d.choices[0].delta&&d.choices[0].delta.content)txt+=d.choices[0].delta.content;
+          }catch(e){}
+        });
+        return parseJsonSafe(txt||rawOut);
+      });});
+    }
+
+    reqPromise
+      .then(finish)
+      .catch(function(e){
+        var msg=e.name==="AbortError"
+          ?"Timeout 60 detik: Server "+baseUrl+" tidak merespons."
+          :"Koneksi Browser Error ("+e.message+"). Jika JarvisAI memblokir akses browser (CORS), silakan pilih Google Gemini di Provider AI atas (gratis 100%).";
+        renderResult({raw:msg});
       })
-      .catch(function(e){document.getElementById("outWrap").style.display="block";document.getElementById("outStory").textContent="Error: "+e.message;})
-      .finally(function(){btn.disabled=false;btn.textContent=old;});
+      .finally(function(){
+        clearInterval(iv);clearTimeout(to);
+        btn.disabled=false;btn.textContent=old;
+      });
   };
   loadApiCfg();
   syncForm();
@@ -257,4 +363,3 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
 </script>
 </body>
 </html>
-
