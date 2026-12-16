@@ -59,6 +59,21 @@ Rules:
       return res.status(200).json({ idea: ideaText });
     }
 
+    const styleInstruction = (!style || style === "AUTO_STYLE")
+      ? "AUTO-DESIGNED BY AI: Analyze the exact subject and category, then invent the most iconic, visually striking, authentic build style, material finish, and texture palette that fits it best."
+      : style;
+
+    const flowMap = {
+      AUTO: "AI AUTONOMOUS FLOW: Design the smartest, most logical 6-scene chronological progression tailored specifically to this subject and style.",
+      DETAIL_MACRO: "EXTREME MACRO & TEXTURE FOCUS: Prioritize ultra-close-up tactile shots of fine materials, surface grains, micro-scratches, paint layers, and delicate tool contact.",
+      MECHANICAL_STEP: "PRECISION MECHANICAL & DISASSEMBLY FLOW: Emphasize screws, rivets, gears, interlocking joints, ratchets, and step-by-step hardware assembly.",
+      BEFORE_AFTER: "DRAMATIC BEFORE-AND-AFTER CONTRAST: Start with raw/worn/stock condition in Scene 1, escalate physical transformation rapidly through Scenes 2-5, and deliver a jaw-dropping mint reveal in Scene 6.",
+      SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate hand movements with prolonged contact sounds (brushing, peeling, gentle clicks, liquid/rain resonance).",
+      FAST_RHYTHM: "HIGH-RETENTION RHYTHMIC BUILD: Snappy, decisive tool actions in every 3-second cut—zero wasted motion, rapid visual payoff per scene.",
+      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the assembly/restoration in Scenes 1-4, then physically test rolling wheels, moving joints, switches, or water resistance in Scene 5 before the Scene 6 hero reveal."
+    };
+    const flowInstruction = flowMap[scOpt] || scOpt || flowMap.AUTO;
+
     const extraLine = extraNote ? `Additional Details / Special Request (MUST incorporate faithfully across relevant scenes): ${extraNote}\n` : "";
     const loopAndCheckRule = `Include inside "story":
 1) 3 A/B ON-SCREEN HOOK OPTIONS (max 5 words each):
@@ -82,8 +97,8 @@ Rules:
 Category: ${modeDesc}
 Subject: ${subj}
 Condition/Focus: ${cond || "Standard"}
-Style/Environment: ${style}
-Scene Flow Preference: ${scOpt || "AUTO"}
+Style/Environment: ${styleInstruction}
+Scene Flow Preference: ${flowInstruction}
 ${extraLine}
 STRICT REALISM & CONTINUITY RULES:
 1) Candid handheld smartphone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.
