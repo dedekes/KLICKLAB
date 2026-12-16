@@ -2,7 +2,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ raw: "Method not allowed" });
 
   try {
-    const { action, mode, recentIdeas, subj, cond, style, scOpt, extraNote, provider, apiKey, model } = req.body || {};
+    const { action, mode, recentIdeas, subj, cond, style, scOpt, extraNote, apiKey, model } = req.body || {};
     const key = (apiKey || process.env.AI_API_KEY || "").trim();
     if (!key) return res.status(200).json({ raw: "API Key server belum dipasang di Vercel Environment Variables (AI_API_KEY)." });
 
@@ -22,6 +22,22 @@ module.exports = async function handler(req, res) {
     }[mode] || mode;
 
     const mName = (model || "gemini-3.5-flash-lite").trim();
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(key)}`;
+
+    async function callGemini(bodyObj) {
+      let lastRes, lastData;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        lastRes = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyObj)
+        });
+        lastData = await lastRes.json();
+        if (lastRes.ok || (lastRes.status !== 503 && lastRes.status !== 429)) break;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+      return { res: lastRes, data: lastData };
+    }
 
     if (action === "idea") {
       const avoidTxt = Array.isArray(recentIdeas) && recentIdeas.length
@@ -30,19 +46,14 @@ module.exports = async function handler(req, res) {
       const ideaPrompt = `Generate 1 highly specific, creative, viral-worthy ASMR video subject name for this category:
 Category: ${modeDesc}
 Rules:
-- Specific year/brand/model/material/texture so it looks ultra-realistic on camera (e.g., iconic JDM/classic 4x4 cars for car modes, specific animals/prehistoric creatures for beast, specific weathered vintage objects for restore/antique, specific layered textures for slicing, specific cozy locations for rain/nature, or specific object -> mecha transformations for transform).
+- Specific year/brand/model/material/texture so it looks ultra-realistic on camera.
 - Keep it concise (3 to 8 words max).
 - Return ONLY the subject name text itself. No quotes, no numbering, no explanation.${avoidTxt}`;
 
-      const iRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: ideaPrompt }] }],
-          generationConfig: { temperature: 1.25 }
-        })
+      const { res: iRes, data: iData } = await callGemini({
+        contents: [{ parts: [{ text: ideaPrompt }] }],
+        generationConfig: { temperature: 1.25 }
       });
-      const iData = await iRes.json();
       if (!iRes.ok) return res.status(200).json({ error: iData?.error?.message || "Gagal mengambil ide AI" });
       const ideaText = (iData?.candidates?.[0]?.content?.parts?.[0]?.text || "").replace(/^["'\-\*\d\.\s]+|["'\s]+$/g, "").trim();
       return res.status(200).json({ idea: ideaText });
@@ -50,17 +61,21 @@ Rules:
 
     const extraLine = extraNote ? `Additional Details / Special Request (MUST incorporate faithfully across relevant scenes): ${extraNote}\n` : "";
     const loopAndCheckRule = `Include inside "story":
-1) ON-SCREEN HOOK (max 5 words) + LOOP HOOK PAYOFF (how Scene 6 wraps smoothly back to the opening hook to trigger replays)
+1) 3 A/B ON-SCREEN HOOK OPTIONS (max 5 words each):
+   - Curiosity Hook: ...
+   - Satisfying/Sensory Hook: ...
+   - Before-After/Contrast Hook: ...
+   + LOOP HOOK PAYOFF (how Scene 6 wraps smoothly back to the opening hook to trigger replays)
 2) 6-Scene Storyboard (0:00-0:20)
 3) REAL-PROCESS CHECKLIST (4 short checks: step-by-step physical/environmental continuity, clean non-copyright ASMR audio without music, distinct variation from prior uploads, safe FB Pro originality).`;
 
     const pSchema = `"prompts":[
   {"img":"Scene 1 ultra-detailed 70-95 word candid 9:16 still photo prompt","vid":"Scene 1 ultra-detailed 70-95 word Veo image-to-video motion & 3-layer ASMR audio prompt (0:00-0:03)","i2v":"Scene 1 45-60 word motion-only prompt assuming img is loaded"},
-  {"img":"Scene 2 ultra-detailed 70-95 word still photo prompt continuing from Scene 1","vid":"Scene 2 ultra-detailed 70-95 word motion & ASMR audio prompt (0:03-0:06)","i2v":"Scene 2 45-60 word motion-only prompt"},
-  {"img":"Scene 3 ultra-detailed 70-95 word still photo prompt continuing from Scene 2","vid":"Scene 3 ultra-detailed 70-95 word motion & ASMR audio prompt (0:06-0:10)","i2v":"Scene 3 45-60 word motion-only prompt"},
-  {"img":"Scene 4 ultra-detailed 70-95 word still photo prompt continuing from Scene 3","vid":"Scene 4 ultra-detailed 70-95 word motion & ASMR audio prompt (0:10-0:14)","i2v":"Scene 4 45-60 word motion-only prompt"},
-  {"img":"Scene 5 ultra-detailed 70-95 word still photo prompt continuing from Scene 4","vid":"Scene 5 ultra-detailed 70-95 word motion & ASMR audio prompt (0:14-0:17)","i2v":"Scene 5 45-60 word motion-only prompt"},
-  {"img":"Scene 6 ultra-detailed 70-95 word final hero reveal still photo prompt","vid":"Scene 6 ultra-detailed 70-95 word cinematic 9:16 macro reveal shot for opening visual hook & seamless loop (0:17-0:20)","i2v":"Scene 6 45-60 word smooth camera-only reveal motion with zero hand motion"}
+  {"img":"Scene 2 starting with Visual Reference Lock ('Using the exact same subject, lighting, and surface from Scene 1...') + 70-95 word still photo prompt","vid":"Scene 2 ultra-detailed 70-95 word motion & ASMR audio prompt (0:03-0:06)","i2v":"Scene 2 45-60 word motion-only prompt"},
+  {"img":"Scene 3 starting with Visual Reference Lock + 70-95 word still photo prompt continuing from Scene 2","vid":"Scene 3 ultra-detailed 70-95 word motion & ASMR audio prompt (0:06-0:10)","i2v":"Scene 3 45-60 word motion-only prompt"},
+  {"img":"Scene 4 starting with Visual Reference Lock + 70-95 word still photo prompt continuing from Scene 3","vid":"Scene 4 ultra-detailed 70-95 word motion & ASMR audio prompt (0:10-0:14)","i2v":"Scene 4 45-60 word motion-only prompt"},
+  {"img":"Scene 5 starting with Visual Reference Lock + 70-95 word still photo prompt continuing from Scene 4","vid":"Scene 5 ultra-detailed 70-95 word motion & ASMR audio prompt (0:14-0:17)","i2v":"Scene 5 45-60 word motion-only prompt"},
+  {"img":"Scene 6 starting with Visual Reference Lock + 70-95 word final hero reveal still photo prompt","vid":"Scene 6 ultra-detailed 70-95 word cinematic 9:16 macro reveal shot for opening visual hook & seamless loop (0:17-0:20)","i2v":"Scene 6 45-60 word smooth camera-only reveal motion with zero hand motion"}
 ]`;
 
     const prompt = `Create a hyper-realistic 9:16 vertical (20s) ASMR video pack for US/EU Facebook Reels.
@@ -74,24 +89,29 @@ STRICT REALISM & CONTINUITY RULES:
 1) Candid handheld smartphone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.
 2) INDONESIAN HAND & SKIN TONE LOCK: Whenever human hands/fingers appear in ANY 'img', 'vid', or 'i2v' prompt, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
 3) ANTI-GLITCH & SINGLE-INSTANCE LOCK: Every part/wheel/decal/tape MUST be physically held or moved by fingers/tweezers (never floating or snapping on its own). Keep single-instance object continuity across Scenes 1-6.
-4) SCENE 6 CONSTRAINT: Cinematic 9:16 macro/low-angle hero reveal shot suitable as an opening visual hook & seamless loop payoff, smooth camera glide only, ZERO hand motion, ZERO morphing.
-5) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover, repetitive back-and-forth motion."
-6) CAPTION & HASHTAG RULES: 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels).
+4) VISUAL REFERENCE LOCK: Scenes 2-6 'img' prompts MUST explicitly lock the exact same subject, surface, tools, and lighting from Scene 1 for image-reference consistency.
+5) SCENE 6 CONSTRAINT: Cinematic 9:16 macro/low-angle hero reveal shot suitable as an opening visual hook & seamless loop payoff, smooth camera glide only, ZERO hand motion, ZERO morphing.
+6) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover, repetitive back-and-forth motion."
+7) CAPTION, HASHTAGS & PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English engagement question, max 10 words]".
+8) ON-SCREEN CAPTIONS, FOLEY & CAPCUT SFX ("script"): Write silent-storytelling on-screen text overlays (max 3-5 punchy English words per scene, NO spoken voiceover) + key ASMR foley cue for each timestamp, followed by exact English CapCut Sound Effects search keywords:
+- 0:00-0:03 (Scene 1): [On-Screen Text] | [Key Foley Cue]
+- 0:03-0:06 (Scene 2): [On-Screen Text] | [Key Foley Cue]
+- 0:06-0:10 (Scene 3): [On-Screen Text] | [Key Foley Cue]
+- 0:10-0:14 (Scene 4): [On-Screen Text] | [Key Foley Cue]
+- 0:14-0:17 (Scene 5): [On-Screen Text] | [Key Foley Cue]
+- 0:17-0:20 (Scene 6): [On-Screen Text] | [Key Foley Cue]
+
+CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms, e.g., metal click, sandpaper scrape, tweezers tap]
 
 ${loopAndCheckRule}
 
 Return ONLY valid JSON (no markdown fences) with exact keys:
-{"story":"...",${pSchema},"tag":"caption + 5 hashtags"}`;
+{"story":"...",${pSchema},"script":"...","tag":"caption + 5 hashtags + pinned comment"}`;
 
-    const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json" }
-      })
+    const { res: gRes, data: gData } = await callGemini({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: "application/json" }
     });
-    const gData = await gRes.json();
     if (!gRes.ok) return res.status(200).json({ raw: "Gemini API Error (" + gRes.status + "):\n" + JSON.stringify(gData, null, 2) });
 
     let cleanTxt = (gData?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(gData)).replace(/```json|```/gi, "").trim();
