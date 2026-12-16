@@ -93,6 +93,10 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     <option value="AUTO">0. AI Berpikir Mandiri &amp; Logis (Rancang Alur Sendiri)</option>
     <option value="DETAIL_MACRO">1. Fokus Makro Detail &amp; Tekstur Halus</option>
     <option value="MECHANICAL_STEP">2. Fokus Mekanikal &amp; Bongkar Pasang Presisi</option>
+    <option value="BEFORE_AFTER">3. Kontras Before-After Ekstrem (Rusak/Standar ke Mint)</option>
+    <option value="SENSORY_SLOW">4. Slow-Motion Taktil &amp; Relaksasi Dalam (ASMR Murni)</option>
+    <option value="FAST_RHYTHM">5. Ritme Cepat &amp; Padat (High-Retention Cut per 3 Detik)</option>
+    <option value="FIELD_TEST">6. Rakit + Uji Fungsi Nyata (Tes Roda/Engsel Sebelum Reveal)</option>
   </select>
   <label for="extraNote">Detail Tambahan (Opsional)</label><input id="extraNote" placeholder="cth: decal balap khusus, karat tebal, atau atap seng bocor...">
   <button type="button" class="btn-gen" id="b">Generate Loop Hook + 6 Prompt + Hashtag</button>
@@ -137,7 +141,11 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     var subj=document.getElementById("subj");if(subj)subj.placeholder=c.ph;
     var cw=document.getElementById("condWrap"),cs=document.getElementById("cond");
     if(cw&&cs){if(c.conds&&c.conds.length){cw.style.display="block";cs.innerHTML=c.conds.map(function(x,i){return '<option value="'+esc(x)+'">'+(i+1)+". "+esc(x)+'</option>';}).join("");}else{cw.style.display="none";}}
-    var st=document.getElementById("st");if(st&&c.styles){st.innerHTML=c.styles.map(function(s,i){return '<option value="'+esc(s)+'">'+(i+1)+". "+esc(s)+'</option>';}).join("");}
+    var st=document.getElementById("st");
+    if(st&&c.styles){
+      var autoOpt='<option value="AUTO_STYLE">0. AI Berpikir Mandiri (Rancang Gaya &amp; Tekstur Terbaik)</option>';
+      st.innerHTML=autoOpt+c.styles.map(function(s,i){return '<option value="'+esc(s)+'">'+(i+1)+". "+esc(s)+'</option>';}).join("");
+    }
   }
   function setMode(m){
     cur=m||"car";
@@ -235,7 +243,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     var btn=this,c=CFG[cur]||CFG.car;
     var subj=(document.getElementById("subj").value||"").trim()||c.def;
     var cond=c.conds?document.getElementById("cond").value:"";
-    var style=document.getElementById("st").value||c.styles[0];
+    var style=document.getElementById("st").value||"AUTO_STYLE";
     var scOpt=document.getElementById("scOpt").value||"AUTO";
     var extraNote=(document.getElementById("extraNote").value||"").trim();
     var old=btn.textContent;btn.disabled=true;
@@ -252,7 +260,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
       .then(function(r){return r.text().then(function(t){try{return JSON.parse(t);}catch(e){return {raw:"HTTP "+r.status+":\n"+t.slice(0,500)};}});})
       .then(function(d){
         renderResult(d);
-        if(d&&d.prompts){var h=getHist();h.unshift({id:"h_"+Date.now(),title:subj+" - "+style,badge:(BADGES[cur]||cur)+" | "+scOpt,mode:cur,data:d,pinned:false});saveHist(h);}
+        if(d&&d.prompts){var h=getHist();h.unshift({id:"h_"+Date.now(),title:subj+" - "+(style==="AUTO_STYLE"?"AI Style":style),badge:(BADGES[cur]||cur)+" | "+scOpt,mode:cur,data:d,pinned:false});saveHist(h);}
       })
       .catch(function(e){renderResult({raw:"Error: "+e.message});})
       .finally(function(){clearInterval(iv);btn.disabled=false;btn.textContent=old;});
