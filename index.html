@@ -64,7 +64,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     <label for="apiKey">API Key Pribadi (Opsional — kosongkan untuk memakai server gratis)</label>
     <input id="apiKey" type="password" placeholder="Opsional: AIzaSy...">
     <label for="apiModel">Model AI</label>
-    <input id="apiModel" value="gemini-2.5-flash">
+    <input id="apiModel" value="gemini-3.5-flash-lite">
   </div>
 
   <div class="tabs" id="tabsBox">
@@ -83,7 +83,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
   </div>
 
   <label for="subj">Nama Objek / Subjek</label>
-  <div class="subj-row"><input id="subj" placeholder="1991 White Suzuki Katana SJ410"><button type="button" class="btn-rnd" id="btnRnd">Acak Ide</button></div>
+  <div class="subj-row"><input id="subj" placeholder="1991 White Suzuki Katana SJ410"><button type="button" class="btn-rnd" id="btnRnd">Acak Ide AI</button></div>
   <div id="condWrap" style="display:none"><label for="cond">Kondisi / Fokus</label><select id="cond"></select></div>
   <label for="st">Gaya / Tekstur</label><select id="st"></select>
   <label for="scOpt">Variasi Alur Scene (6 Adegan)</label>
@@ -121,8 +121,10 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
   };
   var cur="car";
   function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  var savedM=localStorage.getItem("kl_model")||"";
+  if(savedM==="gpt-6.1-sol"||savedM==="gemini-2.5-flash")savedM="gemini-3.5-flash-lite";
   document.getElementById("apiKey").value=localStorage.getItem("kl_key")||"";
-  document.getElementById("apiModel").value=localStorage.getItem("kl_model")||"gemini-2.5-flash";
+  document.getElementById("apiModel").value=savedM||"gemini-3.5-flash-lite";
   document.getElementById("apiKey").oninput=function(){localStorage.setItem("kl_key",this.value);};
   document.getElementById("apiModel").oninput=function(){localStorage.setItem("kl_model",this.value);};
   document.getElementById("btnToggleApi").onclick=function(){document.getElementById("apiBox").classList.toggle("open");};
@@ -186,7 +188,38 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     drw.classList.toggle("open",go);ov.classList.toggle("open",go);if(go)drawHist();
   }
   document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){setMode(t.getAttribute("data-mode"));};});
-  document.getElementById("btnRnd").onclick=function(){var pool=(CFG[cur]&&CFG[cur].ideas)||CFG.car.ideas;var inp=document.getElementById("subj");inp.value=pool[Math.floor(Math.random()*pool.length)];};
+  document.getElementById("btnRnd").onclick=function(){
+    var rb=this,inp=document.getElementById("subj");
+    var old=rb.textContent;rb.disabled=true;rb.textContent="Mencari...";
+    var seenKey="kl_ideas_"+cur;
+    var seen=[];try{seen=JSON.parse(localStorage.getItem(seenKey)||"[]")||[];}catch(e){}
+    if(inp.value&&seen.indexOf(inp.value)===-1)seen.unshift(inp.value);
+    fetch("/api/gen",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        action:"idea",mode:cur,recentIdeas:seen,
+        apiKey:document.getElementById("apiKey").value,
+        model:document.getElementById("apiModel").value
+      })
+    })
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d&&d.idea){
+          inp.value=d.idea;
+          seen.unshift(d.idea);
+          try{localStorage.setItem(seenKey,JSON.stringify(seen.slice(0,30)));}catch(e){}
+        }else{
+          var pool=(CFG[cur]&&CFG[cur].ideas)||CFG.car.ideas;
+          inp.value=pool[Math.floor(Math.random()*pool.length)];
+        }
+      })
+      .catch(function(){
+        var pool=(CFG[cur]&&CFG[cur].ideas)||CFG.car.ideas;
+        inp.value=pool[Math.floor(Math.random()*pool.length)];
+      })
+      .finally(function(){rb.disabled=false;rb.textContent=old;});
+  };
   document.getElementById("btnOpenDrw").onclick=function(){toggleDrw(true);};
   document.getElementById("btnCloseDrw").onclick=function(){toggleDrw(false);};
   document.getElementById("ov").onclick=function(){toggleDrw(false);};
