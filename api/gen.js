@@ -74,27 +74,36 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
     } else {
       const bUrl = (baseUrl || "https://jarvisai.to/v1").replace(/\/+$/, "");
       const mName = (model || "gpt-6.1-sol").trim();
-      const oRes = await fetch(`${bUrl}/chat/completions`, {
+      const oRes = await fetch(`${bUrl}/responses`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + key,
-          "x-api-key": key
+          "x-api-key": key,
+          "User-Agent": "codex_cli_rs/0.177.4",
+          "x-openai-actor-authorization": "local-image-extension"
         },
         body: JSON.stringify({
           model: mName,
-          messages: [{ role: "user", content: prompt }],
-          stream: false
+          input: [{ role: "user", content: prompt }],
+          stream: true
         })
       });
       const rawOut = await oRes.text();
       if (!oRes.ok) return res.status(200).json({ raw: "API Error (" + oRes.status + "):\n" + rawOut.slice(0, 600) });
-      try {
-        const parsed = JSON.parse(rawOut);
-        cleanTxt = parsed?.choices?.[0]?.message?.content || rawOut;
-      } catch {
-        cleanTxt = rawOut;
+
+      let txt = "";
+      for (const bl of rawOut.split(/\n\n+/)) {
+        const m = bl.match(/data:\s*([\s\S]+)/);
+        if (!m) continue;
+        try {
+          const d = JSON.parse(m[1].trim());
+          if (d.delta) txt += d.delta;
+          else if (d.type === "response.output_text.done" && d.text && !txt) txt = d.text;
+          else if (d.choices?.[0]?.delta?.content) txt += d.choices[0].delta.content;
+        } catch {}
       }
+      cleanTxt = txt || rawOut;
     }
 
     cleanTxt = cleanTxt.replace(/```json|```/gi, "").trim();
@@ -109,4 +118,3 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
     return res.status(200).json({ raw: "Server Error: " + e.message });
   }
 };
-
