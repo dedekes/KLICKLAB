@@ -20,7 +20,8 @@ module.exports = async function handler(req, res) {
       realmod: `Full-Scale 1:1 Real Car Garage Modification & Installation (real garage/driveway, real wrenches/ratchets, NO cutting mat)`,
       realreview: `Full-Scale 1:1 Real Automotive Review & Mechanical ASMR (real garage/road, real steel handles/hood/engine bay, NO cutting mat)`,
       engine: `Ultra-Satisfying ASMR Engine Cold Start, Mechanical Feature & Functional Testing Review (car/motorcycle/miniature scaled realistically—key turn ignition clicks, gauge needle sweep, exhaust rumble, pop-up headlights, doors/hood/trunk latches, switches, gear shifter clicks, suspension bounce, moving pistons/fans)`,
-      unboxing: `Ultra-Satisfying 1:64 Hot Wheels & Diecast Unboxing ASMR on green self-healing cutting mat with warm side desk lamp (crisp blister plastic crinkle, precision craft-knife slit along cardboard edge, peeling blister cleanly, sliding miniature car out of molded plastic tray, metallic body tap, free-wheel rolling test across cutting mat)`
+      unboxing: `Ultra-Satisfying 1:64 Hot Wheels & Diecast Unboxing ASMR on green self-healing cutting mat with warm side desk lamp (crisp blister plastic crinkle, precision craft-knife slit, peeling blister cleanly, sliding miniature car out, metallic body tap, free-wheel rolling test)`,
+      rcdrift: `High-Adrenaline ASMR Pocket RC Drift Car Unboxing, Function Check & Ultra-Low FPV Drone Chase Drift (1:24 / 1:18 / 1:10 scale RC car with LED headlights/taillights, steering servo clicks, transmitter trigger throttle blip, and aggressive floor-hugging FPV drone chase camera tracking sideways drifts)`
     }[mode] || mode;
 
     const mName = (model || "gemini-3.5-flash-lite").trim();
@@ -61,30 +62,48 @@ Rules:
       return res.status(200).json({ idea: ideaText });
     }
 
+    const blueprints = [
+      "BLUEPRINT A (CLASSIC BUILD-UP): Start calm with sealed box/initial state in Scene 1 → tactile prep/unbox/switch check in Scenes 2-3 → physical action/test escalation in Scene 4-5 → dramatic hero reveal/loop in Scene 6.",
+      "BLUEPRINT B (HOOK-FIRST FLASH-FORWARD): Scene 1 opens IMMEDIATELY in the middle of peak dynamic action/FPV speed/satisfying payoff to shock the viewer → Scenes 2-4 cut back to unboxing/setup/function check → Scene 5 escalates back to peak action → Scene 6 locks the seamless loop.",
+      "BLUEPRINT C (OUTDOOR / RAW SURFACE TRANSITION): Begin unboxing/inspecting on a real outdoor concrete bench, car hood, or garage ledge → drop straight onto raw asphalt/concrete/gravel for gritty tactile motion & sound → sweeping low-angle finale.",
+      "BLUEPRINT D (EXTREME CONTRAST / DUAL SUBJECT): Feature a sharp visual contrast—stock vs custom, sealed vs unlocked, or matte dark shell vs blazing LED light-up—building tension across Scenes 1-4 before unleashing full speed/finish in Scenes 5-6.",
+      "BLUEPRINT E (PURE SOUND / DARK MOOD): Moody low-key lighting with a single focused desk lamp/spotlight/headlight glow in Scenes 1-3 maximizing crisp click/crinkle/servo foley → dramatic glowing taillight/reflection drift or macro sweep in Scenes 4-6."
+    ];
+    const pickedBlueprint = blueprints[Math.floor(Math.random() * blueprints.length)];
+
+    const fpvAngles = [
+      "FPV REAR-QUARTER CHASE: Ultra-low drone camera hugging inches above the floor behind-and-beside the rear bumper, banking sideways matching the drift angle with crisp taillight streaks.",
+      "FPV LEAD / NOSE-CAM: Aggressive ultra-low drone camera flying backward inches ahead of the front bumper, headlights flaring straight into the lens while tires scrub sideways.",
+      "FPV WHIP-ORBIT 180°: Fluid low-angle drone orbit swooping tightly from the rear bumper around the side to the front three-quarter angle in one continuous take.",
+      "GROUND-LEVEL PASS-BY: Camera skimming flat on the concrete floor as the RC car whips inches past the lens with loud Doppler motor whine and tire hiss."
+    ];
+    const pickedFpv = fpvAngles[Math.floor(Math.random() * fpvAngles.length)];
+
     const styleInstruction = (!style || style === "AUTO_STYLE")
       ? "AUTO-DESIGNED BY AI: Analyze the exact subject and category, then invent the most iconic, visually striking, authentic build style, environment, material finish, and texture palette that fits it best."
       : style;
 
     const flowMap = {
-      AUTO: "AI AUTONOMOUS FLOW: Design the smartest, most inventive, non-generic 6-scene chronological progression tailored specifically to this subject's exact material and engineering.",
+      AUTO: "AI AUTONOMOUS FLOW: Strictly follow the assigned STORY BLUEPRINT below to keep every generation fresh and structurally unique.",
       DETAIL_MACRO: "EXTREME MACRO & TEXTURE FOCUS: Prioritize ultra-close-up tactile shots of fine materials, surface grains, micro-scratches, paint layers, switches, and delicate tool/finger contact.",
       MECHANICAL_STEP: "PRECISION MECHANICAL & DISASSEMBLY FLOW: Emphasize screws, rivets, gears, interlocking joints, ratchets, linkages, and step-by-step hardware action.",
       BEFORE_AFTER: "DRAMATIC BEFORE-AND-AFTER CONTRAST: Start with raw/cold/sealed condition in Scene 1, escalate physical transformation or wake-up sequence rapidly through Scenes 2-5, and deliver a jaw-dropping reveal in Scene 6.",
       SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate hand movements with prolonged contact sounds (blister crinkle, precision slit, heavy latch clicks, key turns, gentle revs).",
       FAST_RHYTHM: "HIGH-RETENTION RHYTHMIC CUTS: Snappy, decisive actions in every 3-second cut—zero wasted motion, rapid visual & audio payoff per scene.",
-      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the opening/assembly in Scenes 1-3, then physically test rolling wheels, moving joints, switches, or exhaust revs in Scenes 4-5 before the Scene 6 hero reveal."
+      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the opening/assembly in Scenes 1-3, then physically test rolling wheels, steering servo, switches, or FPV drift in Scenes 4-5 before the Scene 6 hero reveal."
     };
     const flowInstruction = flowMap[scOpt] || scOpt || flowMap.AUTO;
 
     const extraLine = extraNote ? `Additional Details / Special Request (MUST incorporate faithfully across relevant scenes): ${extraNote}\n` : "";
     const loopAndCheckRule = `Include inside "story":
-1) 3 A/B ON-SCREEN HOOK OPTIONS (max 5 words each):
+1) ACTIVE STORY BLUEPRINT USED: ${pickedBlueprint.split(":")[0]}
+2) 3 A/B ON-SCREEN HOOK OPTIONS (max 5 words each):
    - Curiosity Hook: ...
    - Satisfying/Sensory Hook: ...
    - Before-After/Contrast Hook: ...
    + LOOP HOOK PAYOFF (how Scene 6 wraps smoothly back to the opening hook to trigger replays)
-2) 6-Scene Storyboard (0:00-0:20) — explicitly name the DISTINCT tool/action/feature tested in each scene (Scenes 1-5 must use 5 completely different physical actions!)
-3) REAL-PROCESS CHECKLIST (4 short checks: step-by-step physical/environmental continuity, clean non-copyright ASMR audio without music, distinct variation from prior uploads, safe FB Pro originality).`;
+3) 6-Scene Storyboard (0:00-0:20) — explicitly name the DISTINCT tool/action/camera angle used in each scene (Scenes 1-5 must use 5 completely different physical actions!)
+4) REAL-PROCESS CHECKLIST (4 short checks: step-by-step physical/environmental continuity, clean non-copyright ASMR audio without music, distinct variation from prior uploads, safe FB Pro originality).`;
 
     const pSchema = `"prompts":[
   {"img":"Scene 1 ultra-detailed 70-95 word candid 9:16 still photo prompt","vid":"Scene 1 ultra-detailed 70-95 word Veo image-to-video motion & 3-layer ASMR audio prompt (0:00-0:03)","i2v":"Scene 1 45-60 word motion-only prompt assuming img is loaded"},
@@ -101,20 +120,22 @@ Subject: ${subj}
 Condition/Focus: ${cond || "Standard"}
 Style/Environment: ${styleInstruction}
 Scene Flow Preference: ${flowInstruction}
-${extraLine}
+ASSIGNED STORY BLUEPRINT (MUST FOLLOW TO PREVENT REPETITIVE STRUCTURE): ${pickedBlueprint}
+${mode === "rcdrift" ? `ASSIGNED FPV DRIFT CAMERA ANGLE FOR ACTION SCENES: ${pickedFpv}\n` : ""}${extraLine}
 ANTI-LAZY AI / HIGH-VARIETY MANDATE (CRITICAL — DO NOT IGNORE):
 - THINK HARD like a real master craftsman / collector. BANNED LAZY CLICHÉS: Do NOT default to "dipping in water bowl + brushing with a paintbrush" or generic "wiping with a wet rag".
-- UNBOXING ASMR RULE (for "unboxing" mode): Make opening the Hot Wheels / diecast packaging deeply satisfying! Use 5 distinct tactile steps across Scenes 1-5: (1) tapping/inspecting sealed blister card or shipping box, (2) razor-clean precision slit along plastic blister edge with hobby knife/scalpel OR clean cardboard tape slice, (3) slowly peeling/popping clear molded plastic shell open with crisp crinkle sound, (4) lifting the miniature car out & softly brushing/tapping diecast metal weight and rubber/plastic tires, (5) placing all four wheels on the green cutting mat for a smooth free-wheel rolling test—ending with a gleaming Scene 6 macro hero reveal.
-- ENGINE START & FEATURE REVIEW RULE (for "engine" mode): Make every single scene ultra-satisfying mechanically and acoustically! Include crisp tactile actions like: metallic door latch/handle pull, inserting & clicking ignition key, dashboard analog/digital gauge sweep lighting up, engine bay hood prop click, starter cranking & cold-start rumble with subtle engine vibration/exhaust puff, popping up headlights or toggling crisp physical switches, shifting gated manual gear lever, or testing suspension bounce/steering lock.
+- RC DRIFT & FPV CHASE RULE (for "rcdrift" mode): NEVER make it a boring static tripod shot! Combine crisp tactile unboxing/switch-click/servo steering test/remote throttle blip with high-speed ground-level FPV drone chase shots (banking tilt, floor motion blur, sharp tire slide hiss, high-pitched electric RC motor whine, glowing LED headlights/taillights). Use the ASSIGNED FPV DRIFT CAMERA ANGLE above so every video feels uniquely filmed!
+- UNBOXING ASMR RULE (for "unboxing" mode): Make opening the Hot Wheels / diecast packaging deeply satisfying! Use 5 distinct tactile steps: tapping/inspecting sealed blister, razor-clean precision slit or acetone card-saver peel, crinkling molded shell, metallic body tap/light sheen, and free-wheel rolling test.
+- ENGINE START & FEATURE REVIEW RULE (for "engine" mode): Include crisp tactile actions like door latch pull, key turn click, gauge sweep, hood prop click, cold-start rumble with exhaust puff, pop-up headlights, gated manual shifter click, or suspension bounce.
 - EXTREME MODIFICATION RULE: For "car", "realmod", or "beast" modes involving extreme builds, force radical physical fabrication steps (Dremel fender cutting, epoxy putty widebody sculpting, brass wire roll-cage bending/soldering, UV-resin aero curing, custom exhaust/suspension assembly)—NEVER just swap wheels or brush paint.
 - NO two consecutive scenes may share the same hand motion, tool/button, or camera angle! Vary between tight macro focus, low side rake, overhead flat-lay alignment, and 45-degree depth.
 
 STRICT REALISM & CONTINUITY RULES:
-1) Candid handheld smartphone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.
+1) Candid handheld smartphone / micro FPV drone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.
 2) INDONESIAN HAND & SKIN TONE LOCK: Whenever human hands/fingers appear in ANY 'img', 'vid', or 'i2v' prompt, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
-3) ANTI-GLITCH & SINGLE-INSTANCE LOCK: Every blister/knife/car/part MUST be physically held or moved by fingers/tools (never floating or moving on its own). Keep single-instance object continuity across Scenes 1-6.
+3) ANTI-GLITCH & SINGLE-INSTANCE LOCK: Every box/knife/controller/car/part MUST be physically held or moved by fingers/tools (never floating or moving on its own). Keep single-instance object continuity across Scenes 1-6.
 4) VISUAL REFERENCE LOCK: Scenes 2-6 'img' prompts MUST explicitly lock the exact same subject, surface/garage, and lighting from Scene 1 for image-reference consistency.
-5) SCENE 6 CONSTRAINT: Cinematic 9:16 macro/low-angle hero reveal shot suitable as an opening visual hook & seamless loop payoff, smooth camera glide only, ZERO hand motion, ZERO morphing.
+5) SCENE 6 CONSTRAINT: Cinematic 9:16 macro/low-angle hero reveal or FPV slide-in loop payoff, smooth camera glide only, ZERO hand motion, ZERO morphing.
 6) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover, repetitive back-and-forth motion."
 7) CAPTION, HASHTAGS & PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English engagement question, max 10 words]".
 8) ON-SCREEN CAPTIONS, FOLEY & CAPCUT SFX ("script"): Write silent-storytelling on-screen text overlays (max 3-5 punchy English words per scene, NO spoken voiceover) + key ASMR foley cue for each timestamp, followed by exact English CapCut Sound Effects search keywords:
@@ -125,7 +146,7 @@ STRICT REALISM & CONTINUITY RULES:
 - 0:14-0:17 (Scene 5): [On-Screen Text] | [Key Foley Cue]
 - 0:17-0:20 (Scene 6): [On-Screen Text] | [Key Foley Cue]
 
-CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms, e.g., plastic blister crinkle, box cutter slice, diecast metal tap, toy car wheel roll]
+CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms, e.g., tire screech hiss, electric RC motor whine, plastic click, box cutter slice]
 
 ${loopAndCheckRule}
 
@@ -136,7 +157,7 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
         responseMimeType: "application/json",
-        temperature: 1.05
+        temperature: 1.08
       }
     });
     if (!gRes.ok) return res.status(200).json({ raw: "Gemini API Error (" + gRes.status + "):\n" + JSON.stringify(gData, null, 2) });
