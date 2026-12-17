@@ -9,10 +9,10 @@ module.exports = async function handler(req, res) {
     const modeDesc = {
       car: `1:64 Diecast Car Customization on green self-healing cutting mat with warm side desk lamp`,
       beast: `Bio-Mechanical Dinosaur/Animal Figure Armor Build on green self-healing cutting mat with warm side desk lamp`,
-      restore: `Satisfying ASMR Toy Restoration (peeling/sanding/polishing rust & mud to mint finish) on green cutting mat`,
-      antique: `Satisfying ASMR Vintage/Small Item Restoration on green cutting mat`,
-      tinyfix: `Miniature Tiny-Fix ASMR Repair with precision micro tools on green cutting mat`,
-      slicing: `Hyper-Realistic Tactile Slicing ASMR with sharp blade physics on green cutting mat`,
+      restore: `Deep Technical ASMR Restoration (mechanical disassembly, chemical/thermal/rotary treatment, real precision tools—NO lazy water+brush cliché) on green cutting mat`,
+      antique: `Precision Vintage/Antique Mechanical Restoration on green cutting mat`,
+      tinyfix: `Miniature Tiny-Fix ASMR Micro-Engineering Repair on green cutting mat`,
+      slicing: `Hyper-Realistic Tactile Slicing ASMR with varied blades and layered physics on green cutting mat`,
       nature: `Hyper-Realistic Nature & Atmospheric ASMR (dew, stream, forest breeze, macro droplets)`,
       rain: `Hyper-Realistic Cozy Rain ASMR (heavy droplets, wet reflections, authentic shelter foley)`,
       transform: `Mechanical Toy Transformation ASMR (physical brass gears, sliding rails, click-locks, zero CGI morphing)`,
@@ -64,13 +64,13 @@ Rules:
       : style;
 
     const flowMap = {
-      AUTO: "AI AUTONOMOUS FLOW: Design the smartest, most logical 6-scene chronological progression tailored specifically to this subject and style.",
+      AUTO: "AI AUTONOMOUS FLOW: Design the smartest, most inventive, non-generic 6-scene chronological progression tailored specifically to this subject's exact material and engineering.",
       DETAIL_MACRO: "EXTREME MACRO & TEXTURE FOCUS: Prioritize ultra-close-up tactile shots of fine materials, surface grains, micro-scratches, paint layers, and delicate tool contact.",
       MECHANICAL_STEP: "PRECISION MECHANICAL & DISASSEMBLY FLOW: Emphasize screws, rivets, gears, interlocking joints, ratchets, and step-by-step hardware assembly.",
       BEFORE_AFTER: "DRAMATIC BEFORE-AND-AFTER CONTRAST: Start with raw/worn/stock condition in Scene 1, escalate physical transformation rapidly through Scenes 2-5, and deliver a jaw-dropping mint reveal in Scene 6.",
-      SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate hand movements with prolonged contact sounds (brushing, peeling, gentle clicks, liquid/rain resonance).",
+      SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate hand movements with prolonged contact sounds (scraping, peeling, gentle clicks, precision torque).",
       FAST_RHYTHM: "HIGH-RETENTION RHYTHMIC BUILD: Snappy, decisive tool actions in every 3-second cut—zero wasted motion, rapid visual payoff per scene.",
-      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the assembly/restoration in Scenes 1-4, then physically test rolling wheels, moving joints, switches, or water resistance in Scene 5 before the Scene 6 hero reveal."
+      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the assembly/restoration in Scenes 1-4, then physically test rolling wheels, moving joints, switches, or durability in Scene 5 before the Scene 6 hero reveal."
     };
     const flowInstruction = flowMap[scOpt] || scOpt || flowMap.AUTO;
 
@@ -81,7 +81,7 @@ Rules:
    - Satisfying/Sensory Hook: ...
    - Before-After/Contrast Hook: ...
    + LOOP HOOK PAYOFF (how Scene 6 wraps smoothly back to the opening hook to trigger replays)
-2) 6-Scene Storyboard (0:00-0:20)
+2) 6-Scene Storyboard (0:00-0:20) — explicitly name the DISTINCT tool/technique used in each scene (Scenes 1-5 must use 5 completely different physical tools/actions!)
 3) REAL-PROCESS CHECKLIST (4 short checks: step-by-step physical/environmental continuity, clean non-copyright ASMR audio without music, distinct variation from prior uploads, safe FB Pro originality).`;
 
     const pSchema = `"prompts":[
@@ -100,6 +100,11 @@ Condition/Focus: ${cond || "Standard"}
 Style/Environment: ${styleInstruction}
 Scene Flow Preference: ${flowInstruction}
 ${extraLine}
+ANTI-LAZY AI / HIGH-VARIETY MANDATE (CRITICAL — DO NOT IGNORE):
+- THINK HARD like a real master craftsman / engineer. BANNED LAZY CLICHÉS: Do NOT default to "dipping in water bowl + brushing with a paintbrush" or generic "wiping with a wet rag" unless specifically requested.
+- Every action from Scene 1 to Scene 5 MUST use a DIFFERENT, physically authentic, visually satisfying tool or process matched to the exact material. Draw creatively from real techniques such as: precision micro-drill rivet removal, compressed air blasting dust, brass wire-wheel rotary stripping, gel paint-stripper bubbling & peeling with a scalpel, ultrasonic vibration bath, micro-sandblasting, jeweler's file chamfering, soldering iron / heat-shrink tubing, magnetic screw tray sorting, airbrush misting / candy-coat spraying, UV-resin cure lamp, toothpick micro-detailing, torque-clicking ratchet tightening, caliper measuring, buffing compound on wool rotary wheel, dry-ice / baking soda blasting, decal water-slide squeegee flattening, or brass gear oil-drop lubrication.
+- NO two consecutive scenes may share the same hand motion, tool, or camera angle! Vary between top-down macro, low 30-degree side rake, tight 45-degree tool-tip focus, and crisp overhead alignment.
+
 STRICT REALISM & CONTINUITY RULES:
 1) Candid handheld smartphone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.
 2) INDONESIAN HAND & SKIN TONE LOCK: Whenever human hands/fingers appear in ANY 'img', 'vid', or 'i2v' prompt, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
@@ -116,7 +121,7 @@ STRICT REALISM & CONTINUITY RULES:
 - 0:14-0:17 (Scene 5): [On-Screen Text] | [Key Foley Cue]
 - 0:17-0:20 (Scene 6): [On-Screen Text] | [Key Foley Cue]
 
-CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms, e.g., metal click, sandpaper scrape, tweezers tap]
+CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms, e.g., metal click, rotary drill whirr, tweezers tap]
 
 ${loopAndCheckRule}
 
@@ -125,7 +130,10 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
 
     const { res: gRes, data: gData } = await callGemini({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: "application/json" }
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 1.05
+      }
     });
     if (!gRes.ok) return res.status(200).json({ raw: "Gemini API Error (" + gRes.status + "):\n" + JSON.stringify(gData, null, 2) });
 
