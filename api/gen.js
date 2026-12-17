@@ -19,7 +19,8 @@ module.exports = async function handler(req, res) {
       carreview: `Tactile ASMR 1:64 Scale Car Review & Inspection on green cutting mat`,
       realmod: `Full-Scale 1:1 Real Car Garage Modification & Installation (real garage/driveway, real wrenches/ratchets, NO cutting mat)`,
       realreview: `Full-Scale 1:1 Real Automotive Review & Mechanical ASMR (real garage/road, real steel handles/hood/engine bay, NO cutting mat)`,
-      engine: `Ultra-Satisfying ASMR Engine Cold Start, Mechanical Feature & Functional Testing Review (car/motorcycle/miniature scaled realistically—key turn ignition clicks, gauge needle sweep, exhaust rumble, pop-up headlights, doors/hood/trunk latches, switches, gear shifter clicks, suspension bounce, moving pistons/fans)`
+      engine: `Ultra-Satisfying ASMR Engine Cold Start, Mechanical Feature & Functional Testing Review (car/motorcycle/miniature scaled realistically—key turn ignition clicks, gauge needle sweep, exhaust rumble, pop-up headlights, doors/hood/trunk latches, switches, gear shifter clicks, suspension bounce, moving pistons/fans)`,
+      unboxing: `Ultra-Satisfying 1:64 Hot Wheels & Diecast Unboxing ASMR on green self-healing cutting mat with warm side desk lamp (crisp blister plastic crinkle, precision craft-knife slit along cardboard edge, peeling blister cleanly, sliding miniature car out of molded plastic tray, metallic body tap, free-wheel rolling test across cutting mat)`
     }[mode] || mode;
 
     const mName = (model || "gemini-3.5-flash-lite").trim();
@@ -68,10 +69,10 @@ Rules:
       AUTO: "AI AUTONOMOUS FLOW: Design the smartest, most inventive, non-generic 6-scene chronological progression tailored specifically to this subject's exact material and engineering.",
       DETAIL_MACRO: "EXTREME MACRO & TEXTURE FOCUS: Prioritize ultra-close-up tactile shots of fine materials, surface grains, micro-scratches, paint layers, switches, and delicate tool/finger contact.",
       MECHANICAL_STEP: "PRECISION MECHANICAL & DISASSEMBLY FLOW: Emphasize screws, rivets, gears, interlocking joints, ratchets, linkages, and step-by-step hardware action.",
-      BEFORE_AFTER: "DRAMATIC BEFORE-AND-AFTER CONTRAST: Start with raw/cold/off condition in Scene 1, escalate physical transformation or wake-up sequence rapidly through Scenes 2-5, and deliver a jaw-dropping reveal in Scene 6.",
-      SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate hand movements with prolonged contact sounds (heavy latch clicks, key turns, gentle revs, precision torque).",
-      FAST_RHYTHM: "HIGH-RETENTION RHYTHMIC CUTS: Snappy, decisive mechanical actions in every 3-second cut—zero wasted motion, rapid visual & audio payoff per scene.",
-      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the assembly/setup in Scenes 1-3, then physically test ignition, rolling wheels, moving joints, switches, or exhaust revs in Scenes 4-5 before the Scene 6 hero reveal."
+      BEFORE_AFTER: "DRAMATIC BEFORE-AND-AFTER CONTRAST: Start with raw/cold/sealed condition in Scene 1, escalate physical transformation or wake-up sequence rapidly through Scenes 2-5, and deliver a jaw-dropping reveal in Scene 6.",
+      SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate hand movements with prolonged contact sounds (blister crinkle, precision slit, heavy latch clicks, key turns, gentle revs).",
+      FAST_RHYTHM: "HIGH-RETENTION RHYTHMIC CUTS: Snappy, decisive actions in every 3-second cut—zero wasted motion, rapid visual & audio payoff per scene.",
+      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the opening/assembly in Scenes 1-3, then physically test rolling wheels, moving joints, switches, or exhaust revs in Scenes 4-5 before the Scene 6 hero reveal."
     };
     const flowInstruction = flowMap[scOpt] || scOpt || flowMap.AUTO;
 
@@ -102,15 +103,16 @@ Style/Environment: ${styleInstruction}
 Scene Flow Preference: ${flowInstruction}
 ${extraLine}
 ANTI-LAZY AI / HIGH-VARIETY MANDATE (CRITICAL — DO NOT IGNORE):
-- THINK HARD like a real master craftsman / automotive enthusiast. BANNED LAZY CLICHÉS: Do NOT default to "dipping in water bowl + brushing with a paintbrush" or generic "wiping with a wet rag".
-- ENGINE START & FEATURE REVIEW RULE (for "engine" mode): Make every single scene ultra-satisfying mechanically and acoustically! Include crisp tactile actions like: metallic door latch/handle pull, inserting & clicking ignition key, dashboard analog/digital gauge sweep lighting up, engine bay hood prop click, starter cranking & cold-start rumble with subtle engine vibration/exhaust puff, popping up headlights or toggling crisp physical switches, shifting gated manual gear lever, or testing suspension bounce/steering lock. Adapt scale seamlessly whether it is a 1:1 real car/motorcycle OR a working miniature/diecast model (1:18/1:64 with opening doors/engine/micro-LEDs).
+- THINK HARD like a real master craftsman / collector. BANNED LAZY CLICHÉS: Do NOT default to "dipping in water bowl + brushing with a paintbrush" or generic "wiping with a wet rag".
+- UNBOXING ASMR RULE (for "unboxing" mode): Make opening the Hot Wheels / diecast packaging deeply satisfying! Use 5 distinct tactile steps across Scenes 1-5: (1) tapping/inspecting sealed blister card or shipping box, (2) razor-clean precision slit along plastic blister edge with hobby knife/scalpel OR clean cardboard tape slice, (3) slowly peeling/popping clear molded plastic shell open with crisp crinkle sound, (4) lifting the miniature car out & softly brushing/tapping diecast metal weight and rubber/plastic tires, (5) placing all four wheels on the green cutting mat for a smooth free-wheel rolling test—ending with a gleaming Scene 6 macro hero reveal.
+- ENGINE START & FEATURE REVIEW RULE (for "engine" mode): Make every single scene ultra-satisfying mechanically and acoustically! Include crisp tactile actions like: metallic door latch/handle pull, inserting & clicking ignition key, dashboard analog/digital gauge sweep lighting up, engine bay hood prop click, starter cranking & cold-start rumble with subtle engine vibration/exhaust puff, popping up headlights or toggling crisp physical switches, shifting gated manual gear lever, or testing suspension bounce/steering lock.
 - EXTREME MODIFICATION RULE: For "car", "realmod", or "beast" modes involving extreme builds, force radical physical fabrication steps (Dremel fender cutting, epoxy putty widebody sculpting, brass wire roll-cage bending/soldering, UV-resin aero curing, custom exhaust/suspension assembly)—NEVER just swap wheels or brush paint.
-- NO two consecutive scenes may share the same hand motion, tool/button, or camera angle! Vary between tight macro switch focus, low exhaust/wheel rake, overhead cockpit alignment, and 45-degree engine bay depth.
+- NO two consecutive scenes may share the same hand motion, tool/button, or camera angle! Vary between tight macro focus, low side rake, overhead flat-lay alignment, and 45-degree depth.
 
 STRICT REALISM & CONTINUITY RULES:
 1) Candid handheld smartphone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.
 2) INDONESIAN HAND & SKIN TONE LOCK: Whenever human hands/fingers appear in ANY 'img', 'vid', or 'i2v' prompt, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
-3) ANTI-GLITCH & SINGLE-INSTANCE LOCK: Every key/switch/handle/part MUST be physically pressed or turned by fingers/tools (never floating or moving on its own). Keep single-instance object continuity across Scenes 1-6.
+3) ANTI-GLITCH & SINGLE-INSTANCE LOCK: Every blister/knife/car/part MUST be physically held or moved by fingers/tools (never floating or moving on its own). Keep single-instance object continuity across Scenes 1-6.
 4) VISUAL REFERENCE LOCK: Scenes 2-6 'img' prompts MUST explicitly lock the exact same subject, surface/garage, and lighting from Scene 1 for image-reference consistency.
 5) SCENE 6 CONSTRAINT: Cinematic 9:16 macro/low-angle hero reveal shot suitable as an opening visual hook & seamless loop payoff, smooth camera glide only, ZERO hand motion, ZERO morphing.
 6) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover, repetitive back-and-forth motion."
@@ -123,7 +125,7 @@ STRICT REALISM & CONTINUITY RULES:
 - 0:14-0:17 (Scene 5): [On-Screen Text] | [Key Foley Cue]
 - 0:17-0:20 (Scene 6): [On-Screen Text] | [Key Foley Cue]
 
-CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms, e.g., car key click, engine cold start, manual shifter clunk, door latch slam]
+CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms, e.g., plastic blister crinkle, box cutter slice, diecast metal tap, toy car wheel roll]
 
 ${loopAndCheckRule}
 
