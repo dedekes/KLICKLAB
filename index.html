@@ -82,8 +82,9 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     <button type="button" class="tab" data-mode="carreview">10. Review Miniatur</button>
     <button type="button" class="tab" data-mode="realmod">11. Mod Mobil Asli</button>
     <button type="button" class="tab" data-mode="realreview">12. Review Mobil Asli</button>
-    <button type="button" class="tab" data-mode="engine" style="grid-column:span 2">13. Cold Start &amp; Tes Fitur</button>
-    <button type="button" class="tab" data-mode="unboxing">14. Unboxing Hot Wheels</button>
+    <button type="button" class="tab" data-mode="engine">13. Cold Start &amp; Fitur</button>
+    <button type="button" class="tab" data-mode="unboxing">14. Unboxing HW</button>
+    <button type="button" class="tab" data-mode="rcdrift">15. RC Drift &amp; FPV</button>
   </div>
 
   <label for="subj">Nama Objek / Subjek</label>
@@ -92,15 +93,15 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
   <label for="st">Gaya / Tekstur</label><select id="st"></select>
   <label for="scOpt">Variasi Alur Scene (6 Adegan)</label>
   <select id="scOpt">
-    <option value="AUTO">0. AI Berpikir Mandiri &amp; Logis (Rancang Alur Sendiri)</option>
+    <option value="AUTO">0. AI Berpikir Mandiri (Acak Blueprint Otomatis)</option>
     <option value="DETAIL_MACRO">1. Fokus Makro Detail &amp; Tekstur Halus</option>
     <option value="MECHANICAL_STEP">2. Fokus Mekanikal &amp; Bongkar Pasang Presisi</option>
     <option value="BEFORE_AFTER">3. Kontras Before-After Ekstrem (Segel/Standar ke Reveal)</option>
     <option value="SENSORY_SLOW">4. Slow-Motion Taktil &amp; Relaksasi Dalam (ASMR Murni)</option>
     <option value="FAST_RHYTHM">5. Ritme Cepat &amp; Padat (High-Retention Cut per 3 Detik)</option>
-    <option value="FIELD_TEST">6. Buka/Rakit + Uji Fungsi Nyata (Rolling Test Sebelum Reveal)</option>
+    <option value="FIELD_TEST">6. Buka/Rakit + Uji Fungsi Nyata (Rolling/Drift Test)</option>
   </select>
-  <label for="extraNote">Detail Tambahan (Opsional)</label><input id="extraNote" placeholder="cth: Super Treasure Hunt, teknik aseton, ban karet...">
+  <label for="extraNote">Detail Tambahan (Opsional)</label><input id="extraNote" placeholder="cth: cone oranye mini, aspal basah malam, lampu kuning...">
   <button type="button" class="btn-gen" id="b">Generate Loop Hook + 6 Prompt + Hashtag</button>
 </div>
 
@@ -113,7 +114,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
 
 <script>
 (function(){
-  var BADGES={car:"Mobil 1:64",beast:"Dino/Beast",restore:"Restorasi",antique:"Antik/Kecil",tinyfix:"Mini Fix",slicing:"Irisan Taktil",nature:"Alam",rain:"Hujan",transform:"Transformasi",carreview:"Review Miniatur",realmod:"Mod Mobil Asli",realreview:"Review Mobil Asli",engine:"Cold Start & Fitur",unboxing:"Unboxing HW"};
+  var BADGES={car:"Mobil 1:64",beast:"Dino/Beast",restore:"Restorasi",antique:"Antik/Kecil",tinyfix:"Mini Fix",slicing:"Irisan Taktil",nature:"Alam",rain:"Hujan",transform:"Transformasi",carreview:"Review Miniatur",realmod:"Mod Mobil Asli",realreview:"Review Mobil Asli",engine:"Cold Start & Fitur",unboxing:"Unboxing HW",rcdrift:"RC Drift FPV"};
   var CFG={
     car:{ph:"Nama mobil miniatur 1:64 (cth: 1991 White Suzuki Katana SJ410)",def:"1991 White Suzuki Katana SJ410",ideas:["1991 White Suzuki Katana SJ410","1994 Nissan Skyline GT-R R32","1967 Ford Mustang Fastback","1985 Toyota Hilux 4x4 Pickup"],styles:["Extreme Carbon Widebody + GT Wing","Mad Max / Apocalyptic Armored Build","NASA Mars Rover Titanium Spec","Baja Trophy Truck / Extreme Lift Kit","Tracked Snow Crawler / Tank Conversion","Exposed Twin-Turbo Cutaway Build","Clean JDM Street Build","Jetour T2 Boxy Off-Road Conversion","Mercedes G-Wagon Brabus Boxy Spec","Castrol / Martini Heritage Rally Livery","Red Bull Motorsport Drift Spec","Japanese Official Police Spec","Restomod Classic Heritage Build","Sleeper Build","4x4 Trail Rig Rock Crawler","Liberty Walk / Rocket Bunny Widebody","RWB Style + Big GT Wing","Initial D Panda Spec","Rusted Rat-Rod Build","Zamac Mirror Chrome Polish"]},
     beast:{ph:"Nama hewan / makhluk (cth: Harimau, Ayam, Gorilla)",def:"Harimau",ideas:["Harimau","Ayam","Gorilla beast","T-Rex Dinosaur"],styles:["Scrapyard Hydraulic Mech","Heavy Siege Artillery","Stealth Recon Exo","Cyber-Samurai Chassis"]},
@@ -131,58 +132,33 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
       ph:"Mobil/Motor/Miniatur (cth: 1991 Suzuki Katana, RX-King, 1:18 GT-R R34)",
       def:"1991 White Suzuki Katana SJ410",
       ideas:["1991 White Suzuki Katana SJ410","1998 Yamaha RX-King 2-Stroke","1:18 Scale Working Nissan GT-R R34","1995 Porsche 911 GT2","1986 Toyota AE86 Trueno Pop-Up Lights","1970 Dodge Charger R/T V8","1:12 Scale Working Ducati Panigale","Honda Civic EG6 Spoon Engine"],
-      conds:[
-        "1. Cold Start Mesin + Getaran & Asap Knalpot Tipis",
-        "2. Tes Kunci Kontak, Spidometer Sweep & Klakson/Lampu",
-        "3. Demo Lampu Pop-Up, Wiper, Sein & Saklar Kokpit",
-        "4. Uji Buka-Tutup Pintu, Kap Mesin, Bagasi & Kunci Sentral",
-        "5. Gated Manual Shifter Click + Gas Spontan (Revving ASMR)",
-        "6. Demo Miniatur 1:18/1:64 Berfungsi Penuh (Pintu, Lampu LED, Suspensi)",
-        "7. Motor 2-Tak / 4-Silinder Kick-Start & Suara Idle Halus",
-        "8. Engine Bay Inspection + Kipas Radiator & Belt Berputar",
-        "9. Full Pre-Drive Ritual (Door Open → Key Turn → Start → Shift)",
-        "10. Uji Suspensi, Setir Belok & Rem Cakram/Tangan Klik"
-      ],
-      styles:[
-        "Garasi Rumah Asli (Cahaya Pagi Natural)",
-        "Garasi Malam Redup (Fokus Lampu Kerja & LED Kokpit)",
-        "Meja Kerja Matras Hijau (Untuk Miniatur 1:18 / 1:64 Berfungsi)",
-        "Driveway Terbuka Saat Golden Hour",
-        "Bengkel Klasik Industrial & Dinding Beton",
-        "Hujan Tipis di Luar Garasi (Ambient Cold Start)",
-        "Macro Close-Up Logam, Krom & Tombol Interior",
-        "Studio Minimalis Gelap (Fokus Cahaya Lampu & Jarum Spidometer)"
-      ]
+      conds:["1. Cold Start Mesin + Getaran & Asap Knalpot Tipis","2. Tes Kunci Kontak, Spidometer Sweep & Klakson/Lampu","3. Demo Lampu Pop-Up, Wiper, Sein & Saklar Kokpit","4. Uji Buka-Tutup Pintu, Kap Mesin, Bagasi & Kunci Sentral","5. Gated Manual Shifter Click + Gas Spontan (Revving ASMR)","6. Demo Miniatur 1:18/1:64 Berfungsi Penuh (Pintu, Lampu LED, Suspensi)","7. Motor 2-Tak / 4-Silinder Kick-Start & Suara Idle Halus","8. Engine Bay Inspection + Kipas Radiator & Belt Berputar","9. Full Pre-Drive Ritual (Door Open → Key Turn → Start → Shift)","10. Uji Suspensi, Setir Belok & Rem Cakram/Tangan Klik"],
+      styles:["Garasi Rumah Asli (Cahaya Pagi Natural)","Garasi Malam Redup (Fokus Lampu Kerja & LED Kokpit)","Meja Kerja Matras Hijau (Untuk Miniatur 1:18 / 1:64 Berfungsi)","Driveway Terbuka Saat Golden Hour","Bengkel Klasik Industrial & Dinding Beton","Hujan Tipis di Luar Garasi (Ambient Cold Start)","Macro Close-Up Logam, Krom & Tombol Interior","Studio Minimalis Gelap (Fokus Cahaya Lampu & Jarum Spidometer)"]
     },
     unboxing:{
       ph:"Hot Wheels / Diecast (cth: Hot Wheels Nissan Skyline GT-R R34 STH)",
       def:"Hot Wheels Nissan Skyline GT-R R34",
       ideas:["Hot Wheels Nissan Skyline GT-R R34","Hot Wheels 1986 Toyota AE86 Sprinter Trueno","Hot Wheels Porsche 911 GT3 RS","Hot Wheels Super Treasure Hunt Civic EK9","Hot Wheels RLC Exclusive Datsun 240Z","Mini GT 1:64 Nissan Silvia S15 LBWK","Hot Wheels 1967 Shelby GT500","Hot Wheels Zamac Honda NSX"],
+      conds:["1. Segel Blister Baru (Sayat Rapi Pakai Pisau Cutter)","2. Teknik Aseton / Card-Saver (Buka Blister Tanpa Merusak Karton)","3. Free-It-Friday Brutal Pop (Tarik & Sobek Cepat Super Renyah)","4. Unboxing Paket Kardus Shipping → Bubble Wrap → Blister","5. Unboxing Box Premium Akrilik (RLC / Mini GT / Kaido House)","6. Unboxing 3-Pack / Multi-Pack Sekaligus","7. Segel Blister Lawas Berdebu (Harta Karun Vintage / Thrift)","8. Buka → Metallic Tap → Rolling Test → Masuk Kotak Akrilik Display","9. Unboxing + Perbandingan Langsung dengan Versi Lama / Custom","10. Slow-Motion Sensory Unbox (Fokus Crinkle Mika & Kilau Cat Spectraflame)"],
+      styles:["Meja Matras Hijau + Lampu Meja Hangat 3200K (ASMR Murni)","Overhead Flat-Lay Bersih (Fokus Gerakan Tangan & Mika)","Macro Close-Up Plastik Blister & Cat Metalik Spectraflame","Dark Desk Aesthetic (Lampu Samping Dramatis)","Meja Kayu Natural + Alas Karet Hitam","Meja Kolektor (Rak Display Mobil di Latar Blur / Bokeh)","Workshop Minimalis Putih + Cahaya Jendela Pagi Alami","Spotlight Tunggal Dramatis di Ruangan Gelap","Alas Kain Flanel Abu-Abu / Suede Lembut (Suara Redam & Elegan)","Sudut Rendah 30° Side-Rake (Fokus Roda Karet & Bayangan Tajam)","Vintage Desk Aesthetic (Alas Kulit Cokelat & Peralatan Kuningan)","Hujan Tipis di Jendela Samping (Cozy Unboxing ASMR)"]
+    },
+    rcdrift:{
+      ph:"Mobil RC Drift (cth: 1:24 Nissan GT-R R34, Mazda RX-7, Suzuki Katana)",
+      def:"1:24 Nissan Skyline GT-R R34 RC Drift",
+      ideas:["1:24 Nissan Skyline GT-R R34 RC Drift","1:24 Toyota AE86 Trueno Pop-Up RC Drift","1:24 Mazda RX-7 FD3S Widebody RC Drift","1:18 Porsche 911 GT3 RS RC Drift","1:24 Nissan Silvia S15 LBWK RC Drift","1:16 Suzuki Jimny / Katana Off-Road RC"],
       conds:[
-        "1. Segel Blister Baru (Sayat Rapi Pakai Pisau Cutter)",
-        "2. Teknik Aseton / Card-Saver (Buka Blister Tanpa Merusak Karton)",
-        "3. Free-It-Friday Brutal Pop (Tarik & Sobek Cepat Super Renyah)",
-        "4. Unboxing Paket Kardus Shipping → Bubble Wrap → Blister",
-        "5. Unboxing Box Premium Akrilik (RLC / Mini GT / Kaido House)",
-        "6. Unboxing 3-Pack / Multi-Pack Sekaligus",
-        "7. Segel Blister Lawas Berdebu (Harta Karun Vintage / Thrift)",
-        "8. Buka → Metallic Tap → Rolling Test → Masuk Kotak Akrilik Display",
-        "9. Unboxing + Perbandingan Langsung dengan Versi Lama / Custom",
-        "10. Slow-Motion Sensory Unbox (Fokus Crinkle Mika & Kilau Cat Spectraflame)"
+        "1. Box Segel → Tes Servo/LED → FPV Chase Drift",
+        "2. Flash-Forward: FPV Drift di Detik 1 → Balik ke Unbox",
+        "3. Malam Hari / Lampu LED Penuh di Lantai Basah",
+        "4. Transisi Luar Ruangan (Beton Garasi / Aspal Halus)",
+        "5. Dual RC Tandem Drift (2 Mobil Saling Kejar)"
       ],
       styles:[
-        "Meja Matras Hijau + Lampu Meja Hangat 3200K (ASMR Murni)",
-        "Overhead Flat-Lay Bersih (Fokus Gerakan Tangan & Mika)",
-        "Macro Close-Up Plastik Blister & Cat Metalik Spectraflame",
-        "Dark Desk Aesthetic (Lampu Samping Dramatis)",
-        "Meja Kayu Natural + Alas Karet Hitam",
-        "Meja Kolektor (Rak Display Mobil di Latar Blur / Bokeh)",
-        "Workshop Minimalis Putih + Cahaya Jendela Pagi Alami",
-        "Spotlight Tunggal Dramatis di Ruangan Gelap",
-        "Alas Kain Flanel Abu-Abu / Suede Lembut (Suara Redam & Elegan)",
-        "Sudut Rendah 30° Side-Rake (Fokus Roda Karet & Bayangan Tajam)",
-        "Vintage Desk Aesthetic (Alas Kulit Cokelat & Peralatan Kuningan)",
-        "Hujan Tipis di Jendela Samping (Cozy Unboxing ASMR)"
+        "Lantai Beton Garasi Golden Hour (Cahaya Sore Hangat)",
+        "Aspal Malam Basah (Pantulan Lampu Belakang Merah Tajam)",
+        "Lantai Kayu / Keramik Ruang Tamu (Indoor High-Speed)",
+        "Parkiran Basement Lampu Neon Industrial",
+        "Track Mini dengan Cone Oranye & Pembatas Karet"
       ]
     }
   };
