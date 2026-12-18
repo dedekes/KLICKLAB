@@ -2,22 +2,50 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ raw: "Method not allowed" });
 
   try {
-    const {
+    let {
       action, mode, era, recentIdeas,
       subj, cond, style, scOpt, bpLock, captionOpt, extraNote,
       duration, apiKey, model, provider
     } = req.body || {};
+
+    // --- Input limits & allowlists (protect server quota) ---
+    const clip = (v, max) => (typeof v === "string" ? v.slice(0, max) : v);
+    subj = clip(subj, 200);
+    cond = clip(cond, 200);
+    style = clip(style, 200);
+    extraNote = clip(extraNote, 500);
+    if (Array.isArray(recentIdeas)) {
+      recentIdeas = recentIdeas.slice(0, 45).map(x => String(x).slice(0, 120));
+    } else {
+      recentIdeas = [];
+    }
+    const ALLOWED_MODES = ["car","beast","restore","antique","tinyfix","slicing","nature","rain","transform","carreview","realmod","realreview","engine","unboxing","rcdrift"];
+    if (!ALLOWED_MODES.includes(mode)) mode = "car";
+    if (action && action !== "idea") action = undefined;
+    const ALLOWED_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+    if (model && !ALLOWED_MODELS.includes(String(model).trim())) {
+      return res.status(200).json({ raw: "Model tidak diizinkan: " + String(model).slice(0, 80) + ". Pilihan: " + ALLOWED_MODELS.join(", ") });
+    }
+    const prefProvider = String(provider || "auto").toLowerCase();
+    if (!["auto", "gemini", "jarvis"].includes(prefProvider)) provider = "auto";
 
     const key = (apiKey || process.env.AI_API_KEY || "").trim();
     const jarvisKey = (process.env.JARVIS_API_KEY || "").trim();
     let jarvisUrl = (process.env.JARVIS_API_URL || "https://jarvisai.to/v1/responses").trim();
     const jarvisModel = (process.env.JARVIS_MODEL || "gpt-6.1-sol").trim();
 
+    if (prefProvider === "gemini" && !key) {
+      return res.status(200).json({ raw: "Provider Gemini dipilih tapi API key Gemini kosong. Isi key Gemini atau ganti provider ke Auto/Jarvis." });
+    }
+    if (prefProvider === "jarvis" && !jarvisKey) {
+      return res.status(200).json({ raw: "Provider Jarvis dipilih tapi JARVIS_API_KEY belum dipasang di Vercel Environment Variables." });
+    }
     if (!key && (!jarvisKey || !jarvisUrl)) {
       return res.status(200).json({ raw: "API Key server belum dipasang di Vercel Environment Variables (AI_API_KEY atau JARVIS_API_KEY)." });
     }
 
-    const is10s = String(duration || "") === "10" || scOpt === "PREMIUM_UNBOX_10S";
+    // Duration is the single source of truth; scOpt no longer overrides it.
+    const is10s = String(duration || "") === "10";
 
     const modeDesc = {
       car: `1:64 Diecast Car Customization on green self-healing cutting mat with warm 3200K side desk lamp. STRICT ORDER: remove wheels/body rivets before modifying axles, brakes, or decals; glue spoilers/mirrors cleanly onto solid surfaces (zero teleporting parts)`,
@@ -137,6 +165,10 @@ module.exports = async function handler(req, res) {
         const jOut = await callJarvis(promptText, isJson, temp);
         if (jOut.ok) return jOut;
         return { ok: false, raw: `Jarvis Error:\n${jOut.error}` };
+      }
+
+      if (pref === "gemini" && !key) {
+        return { ok: false, raw: "Provider Gemini dipilih tapi API key Gemini kosong." };
       }
 
       if (key) {
@@ -271,7 +303,10 @@ Rules:
 6) INDONESIAN HAND & SKIN TONE LOCK: Whenever hands appear, describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
 7) PURE VISUAL CLEANLINESS: ${useTextOverlay ? "Keep any on-screen hook cue brief (max 3-5 English words) in script only—avoid burning messy gibberish text into AI video frames." : "ZERO on-screen text overlays anywhere in images or videos."}
 8) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, living animal, breathing animal, blinking eyes, cybernetic animal face, robotic limbs, cyborg transformation, FPV drone chase, flying camera, magic wipe, instant rust removal, overlapping actions, parts placed on wrong side, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover, on-screen text, subtitles, gibberish text."
-9) CAPTION, HASHTAGS & EPISODIC PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English question inviting viewers to pick the next build/unboxing, max 12 words]".`;
+9) CAPTION, HASHTAGS & EPISODIC PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English question inviting viewers to pick the next build/unboxing, max 12 words]".
+10) LOGIC & PHYSICAL CAUSALITY: Every scene must follow from the previous one. Parts are removed before they are replaced, lids open before contents are shown, tools touch only what they can physically reach, scale/gravity/friction stay believable, and the subject keeps the exact same identity, color, and condition progression across all scenes (no teleporting parts, no reset damage, no size drift).
+11) REALISM OVER SPECTACLE: Prefer candid smartphone realism — natural imperfections, believable materials, real contact shadows, plausible hand anatomy and grip. If a flashy action would look CGI or break physics, choose the simpler real action instead.
+12) SATISFYING ASMR PAYOFF: Each scene needs one clear, close-mic tactile sound event that matches the visible material (metal click, blister crinkle, brush scrape, lid vacuum pop, wheel roll), with a short clean tail so the sound can ring. Build tension quietly, pay it off crisply, and end on the most satisfying reveal for a seamless loop.`;
 
     let prompt;
     if (is10s) {

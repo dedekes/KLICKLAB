@@ -390,6 +390,9 @@ pre{
   }
   function setDur(d){
     curDur=String(d||"20");
+    // Keep duration as single source of truth: leaving 10s clears the 10s-only flow.
+    var sc=document.getElementById("scOpt");
+    if(curDur!=="10"&&sc&&sc.value==="PREMIUM_UNBOX_10S")sc.value="AUTO";
     document.querySelectorAll(".dur-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-dur")===curDur);});
     var genBtn=document.getElementById("b");
     if(genBtn&&!genBtn.disabled){
@@ -429,9 +432,20 @@ pre{
   }
   function copyText(txt,btn){
     if(!txt)return;
-    var ok=function(){if(!btn)return;var o=btn.textContent;btn.textContent="Tersalin!";setTimeout(function(){btn.textContent=o;},1000);};
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(ok);}
-    else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);ok();}
+    var done=function(okCopy){
+      if(!btn)return;
+      var o=btn.textContent;
+      btn.textContent=okCopy?"Tersalin!":"Gagal menyalin";
+      setTimeout(function(){btn.textContent=o;},1200);
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){done(true);}).catch(function(){done(false);});
+    }else{
+      var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();
+      var okCopy=false;
+      try{okCopy=document.execCommand("copy");}catch(e){okCopy=false;}
+      document.body.removeChild(ta);done(okCopy);
+    }
   }
   function getHist(){try{return JSON.parse(localStorage.getItem("kl_hist")||"[]")||[];}catch(e){return[];}}
   function saveHist(arr){var p=arr.filter(function(x){return !!x.pinned;}),u=arr.filter(function(x){return !x.pinned;});var m=p.concat(u).slice(0,50);try{localStorage.setItem("kl_hist",JSON.stringify(m));}catch(e){}}
@@ -503,15 +517,16 @@ pre{
   document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){setMode(t.getAttribute("data-mode"));};});
   document.getElementById("btnRnd").onclick=function(){
     var rb=this,inp=document.getElementById("subj");
+    var reqMode=cur,reqEra=curEra;
     var old=rb.textContent;rb.disabled=true;rb.textContent="Mencari...";
-    var seenKey="kl_ideas_"+cur+"_"+curEra;
+    var seenKey="kl_ideas_"+reqMode+"_"+reqEra;
     var seen=[];try{seen=JSON.parse(localStorage.getItem(seenKey)||"[]")||[];}catch(e){}
     if(inp.value&&seen.indexOf(inp.value)===-1)seen.unshift(inp.value);
     fetch("/api/gen",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
-        action:"idea",mode:cur,era:curEra,recentIdeas:seen,
+        action:"idea",mode:reqMode,era:reqEra,recentIdeas:seen,
         provider:document.getElementById("aiProvider").value,
         apiKey:document.getElementById("apiKey").value,
         model:document.getElementById("apiModel").value
@@ -520,23 +535,23 @@ pre{
       .then(function(r){return r.json();})
       .then(function(d){
         if(d&&d.idea){
-          inp.value=d.idea;
+          if(cur===reqMode)inp.value=d.idea;
           if(seen.indexOf(d.idea)===-1)seen.unshift(d.idea);
           try{localStorage.setItem(seenKey,JSON.stringify(seen.slice(0,50)));}catch(e){}
         }else{
           var pBeast=["Miniature Orange Tabby Cat Figurine","Miniature Capybara Figurine","Miniature Snowy Owl Figurine","Miniature Red Panda Figurine","Miniature Highland Cow Figurine"];
           var pNew=["2025 Lamborghini Revuelto","2024 Porsche 911 GT3 RS (992)","2025 Jetour T2 Boxy SUV","2024 Toyota GR Yaris","2024 Honda Civic Type R FL5"];
           var pOld=["1991 White Suzuki Katana SJ410","1994 Nissan Skyline GT-R R32","1967 Ford Mustang Fastback","1986 Toyota AE86 Sprinter Trueno"];
-          var pool=(cur==="beast")?pBeast:(curEra==="new"?pNew:pOld);
-          inp.value=pool[Math.floor(Math.random()*pool.length)];
+          var pool=(reqMode==="beast")?pBeast:(reqEra==="new"?pNew:pOld);
+          if(cur===reqMode)inp.value=pool[Math.floor(Math.random()*pool.length)];
         }
       })
       .catch(function(){
         var pBeast=["Miniature Orange Tabby Cat Figurine","Miniature Capybara Figurine","Miniature Snowy Owl Figurine"];
         var pNew=["2025 Lamborghini Revuelto","2024 Porsche 911 GT3 RS (992)","2025 Jetour T2 Boxy SUV"];
         var pOld=["1991 White Suzuki Katana SJ410","1994 Nissan Skyline GT-R R32","1967 Ford Mustang Fastback"];
-        var pool=(cur==="beast")?pBeast:(curEra==="new"?pNew:pOld);
-        inp.value=pool[Math.floor(Math.random()*pool.length)];
+        var pool=(reqMode==="beast")?pBeast:(reqEra==="new"?pNew:pOld);
+        if(cur===reqMode)inp.value=pool[Math.floor(Math.random()*pool.length)];
       })
       .finally(function(){rb.disabled=false;rb.textContent=old;});
   };
@@ -565,7 +580,7 @@ pre{
   };
 
   document.getElementById("b").onclick=function(){
-    var btn=this,c=CFG[cur]||CFG.car;
+    var btn=this,reqMode=cur,reqDur=curDur,c=CFG[reqMode]||CFG.car;
     var subj=(document.getElementById("subj").value||"").trim()||c.def;
     var cond=c.conds?document.getElementById("cond").value:"";
     var style=document.getElementById("st").value||"AUTO_STYLE";
@@ -579,7 +594,7 @@ pre{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
-        mode:cur,duration:curDur,subj:subj,cond:cond,style:style,scOpt:scOpt,
+        mode:reqMode,duration:reqDur,subj:subj,cond:cond,style:style,scOpt:scOpt,
         bpLock:bpLock,captionOpt:captionOpt,extraNote:extraNote,
         provider:document.getElementById("aiProvider").value,
         apiKey:document.getElementById("apiKey").value,
@@ -592,7 +607,7 @@ pre{
         if(d&&d.prompts){
           var h=getHist();
           var src=d._provider==="jarvis"?"Jarvis":"Gemini";
-          h.unshift({id:"h_"+Date.now(),title:subj,badge:(BADGES[cur]||cur)+" | "+(d._duration||curDur)+"d | BP "+(d._bp||"?")+" | "+src,mode:cur,data:d,pinned:false});
+          h.unshift({id:"h_"+Date.now(),title:subj,badge:(BADGES[reqMode]||reqMode)+" | "+(d._duration||reqDur)+"d | BP "+(d._bp||"?")+" | "+src,mode:reqMode,data:d,pinned:false});
           saveHist(h);
         }
       })
