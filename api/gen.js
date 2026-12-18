@@ -5,13 +5,13 @@ module.exports = async function handler(req, res) {
     const {
       action, mode, era, recentIdeas,
       subj, cond, style, scOpt, bpLock, captionOpt, extraNote,
-      duration, apiKey, model
+      duration, apiKey, model, provider
     } = req.body || {};
 
     const key = (apiKey || process.env.AI_API_KEY || "").trim();
     const jarvisKey = (process.env.JARVIS_API_KEY || "").trim();
     const jarvisUrl = (process.env.JARVIS_API_URL || "").trim();
-    const jarvisModel = (process.env.JARVIS_MODEL || "gpt-4o-mini").trim();
+    const jarvisModel = (process.env.JARVIS_MODEL || "gpt-6.1-sol").trim();
 
     if (!key && (!jarvisKey || !jarvisUrl)) {
       return res.status(200).json({ raw: "API Key server belum dipasang di Vercel Environment Variables (AI_API_KEY atau JARVIS_API_KEY)." });
@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
       restore: `Deep Technical ASMR Restoration on green cutting mat. STRICT PHYSICAL PROGRESSION: dry rust/grime first → chemical spray or paste application → wire brush/wet sanding with visible residue → clean metal finish in Scene 6 (NO instant magic wipe, NO lazy water bowl + paintbrush cliché)`,
       antique: `Precision Vintage/Antique Mechanical Restoration on green cutting mat with authentic mechanical disassembly, brass brushing, controlled heat/chemical patina treatment, and visible grime removal progression (NO magic wipe)`,
       tinyfix: `Miniature Tiny-Fix ASMR Micro-Engineering Repair on green cutting mat with precision tweezers, micro-drivers, and believable step-by-step hardware fixes`,
-      slicing: `Hyper-Realistic Tactile Slicing ASMR using varied non-cliché layered materials (layered translucent resin-soap, hard-coated foam blocks, dense cork, beeswax layers) on green cutting mat with locked-off 45-degree macro camera`,
+      slicing: `Hyper-Realistic Tactile Slicing ASMR using varied non-cliché layered materials (layered translucent resin-soap, hard-coated matte foam blocks, dense cork, beeswax layers) on green cutting mat with locked-off 45-degree macro camera`,
       nature: `Hyper-Realistic Nature & Atmospheric ASMR with constant micro-motion in every frame (falling droplets bouncing off leaves, rippling moss stream, morning mist moving across bark—NO static wallpaper shots)`,
       rain: `Hyper-Realistic Cozy Rain ASMR with constant micro-motion in every frame (heavy raindrops splashing on tin roof/window edge, wet reflections rippling, authentic shelter foley)`,
       transform: `Small Logical Mechanical Toy Transformation ASMR (realistic hinges, opening hood/trunk panels, sliding wing rails, crisp click-locks—ZERO full-body CGI morphing from car to robot)`,
@@ -66,6 +66,14 @@ module.exports = async function handler(req, res) {
     }
 
     async function callGeminiWithFallback(promptText, isJson, temp) {
+      const pref = String(provider || "auto").toLowerCase();
+
+      if (pref === "jarvis") {
+        const jOut = await callJarvis(promptText, isJson, temp);
+        if (jOut.ok) return jOut;
+        return { ok: false, raw: `Jarvis Error:\n${jOut.error}` };
+      }
+
       if (key) {
         const bodyObj = {
           contents: [{ parts: [{ text: promptText }] }],
@@ -91,7 +99,7 @@ module.exports = async function handler(req, res) {
           return { ok: true, text: txt, provider: "gemini" };
         }
 
-        if ((lastRes.status === 503 || lastRes.status === 429) && jarvisKey && jarvisUrl) {
+        if (pref === "auto" && (lastRes.status === 503 || lastRes.status === 429) && jarvisKey && jarvisUrl) {
           const jOut = await callJarvis(promptText, isJson, temp);
           if (jOut.ok) return jOut;
           return {
@@ -250,12 +258,20 @@ Return ONLY valid JSON (no markdown fences) with exact keys:
     const gOut = await callGeminiWithFallback(prompt, true, 1.02);
     if (!gOut.ok) return res.status(200).json({ raw: gOut.raw });
 
-    let cleanTxt = (gOut.text || "").replace(/```json|```/gi, "").trim();
+    let cleanTxt = String(gOut.text || "").replace(/```json|```/gi, "").trim();
     const jm = cleanTxt.match(/\{[\s\S]*\}/);
     let obj = { raw: cleanTxt };
     if (jm) {
-      try { obj = JSON.parse(jm[0]); }
-      catch { try { obj = JSON.parse(jm[0].replace(/,[\s]*([}\]])/g, "$1")); } catch {} }
+      const jsonStr = jm[0];
+      try {
+        obj = JSON.parse(jsonStr);
+      } catch (e1) {
+        try {
+          obj = JSON.parse(jsonStr.replace(/,\s*([}\]])/g, "$1"));
+        } catch (e2) {
+          obj = { raw: "Gagal mem-parsing JSON dari AI (" + e2.message + ").\n\nRespons mentah:\n" + cleanTxt.slice(0, 1500) };
+        }
+      }
     }
     obj._provider = gOut.provider || "gemini";
     obj._bp = chosenBpKey;
