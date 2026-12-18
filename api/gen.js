@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
 
     const modeDesc = {
       car: `1:64 Diecast Car Customization on green self-healing cutting mat with warm side desk lamp`,
-      beast: `Real Miniature Animal Figurine Tactical Armor & Custom Gear build on green self-healing cutting mat with warm side desk lamp. KEEP the animal 100% natural, cute, and organic (real fur, natural cute face, authentic biological features, real animal eyes, paws, tail—ZERO robot head, ZERO cyborg replacement!). ONLY add external miniature snap-on gunmetal/brass tactical armor plates, tiny chest/back harness, shoulder guards, miniature side-mounted gear/weapons (like micro gatling/canisters), and tactical straps attached carefully with tweezers`,
+      beast: `Inanimate Miniature Painted Resin/PVC Animal Figurine Tactical Armor & Custom Gear Build on green self-healing cutting mat with warm side desk lamp. CRITICAL: This MUST be a STATIC TOY/COLLECTIBLE FIGURINE (NOT a living animal!). Keep the figurine's sculpted cute/natural face, painted fur/feather/scale texture, eyes, paws, and tail 100% UNCHANGED—ZERO robot head, ZERO cyborg limbs! ONLY add external miniature snap-on gunmetal/brass tactical armor plates, tiny chest/back harness, shoulder guards, miniature side-mounted gear/accessories (like micro gatling, brass canisters, saddle pack, visor), and tactical straps attached carefully with tweezers`,
       restore: `Deep Technical ASMR Restoration (mechanical disassembly, chemical/thermal/rotary treatment, real precision tools—NO lazy water+brush cliché) on green cutting mat`,
       antique: `Precision Vintage/Antique Mechanical Restoration on green cutting mat`,
       tinyfix: `Miniature Tiny-Fix ASMR Micro-Engineering Repair on green cutting mat`,
@@ -110,7 +110,7 @@ module.exports = async function handler(req, res) {
       return { ok: false, raw: `Jarvis Error:\n${jOut.error}` };
     }
 
-    // 1. AUTO-GENERATE IDE (MOBIL BARU / MOBIL LAMA / BEAST NATURAL)
+    // 1. AUTO-GENERATE IDE (MOBIL BARU / MOBIL LAMA / MINIATUR HEWAN BERAGAM)
     if (action === "idea") {
       const avoidTxt = Array.isArray(recentIdeas) && recentIdeas.length
         ? `\nDO NOT repeat or closely resemble ANY of these already-used ideas: ${recentIdeas.slice(0, 45).join(", ")}.`
@@ -118,7 +118,14 @@ module.exports = async function handler(req, res) {
 
       let eraRule = "Pick a surprise vehicle/subject from either MODERN (2022-2026) or CLASSIC (1960-1999).";
       if (mode === "beast") {
-        eraRule = "Pick an everyday, lovable, authentic biological animal figurine (e.g., Orange Tabby Cat, Fluffy Corgi, Capybara, Little Duckling, Golden Retriever, French Bulldog, Hedgehog, Baby Bear, Rooster). Strictly a real, cute biological animal—NEVER a mythical monster or robot.";
+        eraRule = `Pick ONE highly varied, lovable, inanimate miniature painted resin/PVC animal FIGURINE (MUST explicitly include the word "Figurine" or "Miniature"). Rotate across ALL animal groups—do NOT keep repeating dogs or cats! Choose from ideas like:
+- Cats: Orange Tabby Cat, Tuxedo Cat, Calico Cat, British Shorthair, Sphynx Cat
+- Dogs: Fluffy Corgi, Shiba Inu, Pug, French Bulldog, Golden Retriever, Dachshund
+- Small & Cute: Capybara, Red Panda, Raccoon, Sea Otter, Hedgehog, Hamster, Lop-Eared Rabbit, Sugar Glider, Squirrel
+- Birds: Little Yellow Duckling, Rooster, Snowy Owl, Emperor Penguin, Toucan, Bald Eagle, Kiwi Bird
+- Farm & Big Mammals: Highland Cow, Baby Goat, Alpine Sheep, Brown Grizzly Bear, Polar Bear, Giant Panda, White Tiger, Lion, Arctic Fox, Grey Wolf, Hippo, Rhino, Elephant
+- Reptiles & Amphibians: Green Tree Frog, Chameleon, Baby Crocodile, Tortoise, Axolotl
+Strictly label it as a miniature painted figurine (e.g., "Miniature Capybara Figurine", "Orange Tabby Cat Figurine", "Miniature Snowy Owl Figurine").`;
       } else if (era === "new") {
         eraRule = "STRICTLY MODERN 2022-2026 ONLY! Pick a brand-new supercar, hypercar, electric off-roader, boxy SUV, Dakar rally truck, or current-gen street performance car (NO cars older than 2021).";
       } else if (era === "old") {
@@ -129,7 +136,8 @@ module.exports = async function handler(req, res) {
 Category: ${modeDesc}
 Requirement: ${eraRule}
 Rules:
-- Specific animal/vehicle breed, color, or markings so it looks ultra-realistic on camera.
+- Specific breed, color, or markings so it looks ultra-realistic on camera.
+- Vary species/brands every single time.
 - Keep it concise (3 to 6 words max).
 - Return ONLY the subject name text itself. No quotes, no numbering, no explanation.${avoidTxt}`;
 
@@ -141,10 +149,10 @@ Rules:
 
     // 2. 5 STORY BLUEPRINTS
     const blueprintMap = {
-      A: "BLUEPRINT A (CLASSIC BUILD-UP): Strictly chronological order. Scene 1 = initial unarmored/natural state or base harness → Scenes 2-5 = logical step-by-step physical attachment of custom tactical gear/armor plates (1 action per scene with hands/tweezers) → Scene 6 = full Hero Reveal in stable 3200K warm light with slow macro push-in.",
-      B: "BLUEPRINT B (HOOK-FIRST FLASH-FORWARD — STRICT ORDER): Scene 1 = brief 1.5s teaser flash of the FINISHED armored animal (ZERO hands, complete armor & tiny gear reveal) → Scene 2 = hard cut back to the BEGINNING (bare natural animal on cutting mat) → Scenes 3-5 = logical chronological attachment steps with fingers and tweezers (NEVER put finished gear before starting!) → Scene 6 = full prolonged Hero Reveal (3-4s) showcasing the complete tactical animal.",
-      C: "BLUEPRINT C (OUTDOOR / RAW SURFACE TRANSITION): Scene 1 = initial natural animal on outdoor concrete bench or garage ledge → Scenes 2-4 = logical prep & harness attachment → Scene 5 = attaching mini side gear/armor plates → Scene 6 = clean low-angle Hero Reveal.",
-      D: "BLUEPRINT D (EXTREME CONTRAST / DUAL SUBJECT): Scene 1 = crisp visual contrast hook (natural/unarmored vs finished tactical armored) → Scenes 2-5 = step-by-step gear attachment (strictly 1 single hand action per scene with tweezers/glue) → Scene 6 = dramatic Hero Reveal showcasing the cute animal wearing finished tactical gear.",
+      A: "BLUEPRINT A (CLASSIC BUILD-UP): Strictly chronological order. Scene 1 = initial bare miniature/sealed state → Scenes 2-5 = logical step-by-step physical attachment of custom tactical gear/armor plates or detailing (1 action per scene with hands/tweezers) → Scene 6 = full Hero Reveal in stable 3200K warm light with slow macro push-in.",
+      B: "BLUEPRINT B (HOOK-FIRST FLASH-FORWARD — STRICT ORDER): Scene 1 = brief 1.5s teaser flash of the FINISHED armored figurine/car (ZERO hands, complete armor & tiny gear reveal) → Scene 2 = hard cut back to the BEGINNING (bare unpainted/unarmored figurine or sealed box on cutting mat) → Scenes 3-5 = logical chronological attachment steps with fingers and tweezers → Scene 6 = full prolonged Hero Reveal (3-4s) matching Scene 1 for a seamless loop.",
+      C: "BLUEPRINT C (OUTDOOR / RAW SURFACE TRANSITION): Scene 1 = initial miniature on outdoor concrete bench or garage ledge → Scenes 2-4 = logical prep & harness attachment → Scene 5 = attaching mini side gear/armor plates → Scene 6 = clean low-angle Hero Reveal.",
+      D: "BLUEPRINT D (EXTREME CONTRAST / DUAL SUBJECT): Scene 1 = crisp visual contrast hook (bare figurine vs finished tactical armored figurine) → Scenes 2-5 = step-by-step gear attachment (strictly 1 single hand action per scene with tweezers/glue) → Scene 6 = dramatic Hero Reveal showcasing the cute painted figurine wearing finished tactical gear.",
       E: "BLUEPRINT E (PURE SOUND / DARK MOOD): Low-key moody lighting with a single focused desk lamp/spotlight in Scenes 1-4 maximizing crisp metallic click, strap tug, and tweezer foley → Scene 5 = peak tactile armor placement → Scene 6 = dramatic low-angle Hero Reveal with zero hands."
     };
     const bpKeys = Object.keys(blueprintMap);
@@ -204,7 +212,7 @@ CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms]`;
    - Before-After/Contrast Hook: ...
    + LOOP HOOK PAYOFF (how Scene 6 Hero Reveal wraps smoothly back to Scene 1)
 3) 6-Scene Storyboard (0:00-0:20) — explicitly name the ONE single physical action, tool, and camera rule (locked-off static vs camera glide) per scene.
-4) REAL-PROCESS CHECKLIST (4 short checks: chronological logic verified, engineering placement correct, clean ASMR audio without music, FB Pro originality).`;
+4) REAL-PROCESS CHECKLIST (4 short checks: chronological logic verified, inanimate miniature toy verified if beast mode, clean ASMR audio without music, FB Pro originality).`;
 
     const pSchema = `"prompts":[
   {"img":"Scene 1 ultra-detailed 70-95 word candid 9:16 still photo prompt","vid":"Scene 1 ultra-detailed 70-95 word Veo image-to-video single-action motion & 3-layer ASMR audio prompt (0:00-0:03)","i2v":"Scene 1 45-60 word single-action motion-only prompt assuming img is loaded"},
@@ -225,20 +233,20 @@ On-Screen Caption Mode: ${useTextOverlay ? "WITH SHORT TEXT OVERLAYS" : "PURE VI
 ASSIGNED STORY BLUEPRINT: ${pickedBlueprint}
 ${mode === "rcdrift" ? `ASSIGNED FPV DRIFT CAMERA ANGLE FOR ACTION SCENES: ${pickedFpv}\n` : ""}${extraLine}
 REQUIRED NEW MASTER FIELDS:
-1) "identity": A single crisp 1-line MASTER IDENTITY SPEC (18-30 words) locking the exact object color, trim/wheels/decal, surface material, and lighting direction/temperature (e.g., 3200K warm desk lamp on left) so every panel and scene stays 100% consistent.
-2) "storyboardPrompt": ONE single ready-to-copy 140-190 word prompt to generate a vertical 9:16 **6-panel storyboard grid (2 columns x 3 rows)** in one single image generation! Include: the exact MASTER IDENTITY SPEC, realistic candid smartphone photography aesthetic, natural Southeast Asian / Indonesian sawo matang hands (only when hands are needed), numbered panels 1 to 6 with timestamps (0:00-0:20), strictly chronological logical order, ONE clear action per panel, ${useTextOverlay ? "subtle hook cue in Panel 1" : "ZERO text overlays anywhere inside the panels"}, and a clean 3200K Hero Reveal in Panel 6. End storyboardPrompt with: "Avoid: extra fingers, deformed hands, inconsistent color, overlapping actions, robotic animal face, cybernetic limbs, CGI gloss, floating tools, watermark, gibberish text."
+1) "identity": A single crisp 1-line MASTER IDENTITY SPEC (18-30 words) locking the exact object color, material (e.g., inanimate painted resin/PVC animal figurine or 1:64 diecast), surface material, and lighting direction/temperature (e.g., 3200K warm desk lamp on left) so every panel and scene stays 100% consistent.
+2) "storyboardPrompt": ONE single ready-to-copy 140-190 word prompt to generate a vertical 9:16 **6-panel storyboard grid (2 columns x 3 rows)** in one single image generation! Include: the exact MASTER IDENTITY SPEC, realistic candid smartphone photography aesthetic, natural Southeast Asian / Indonesian sawo matang hands (only when hands are needed), numbered panels 1 to 6 with timestamps (0:00-0:20), strictly chronological logical order, ONE clear action per panel, ${useTextOverlay ? "subtle hook cue in Panel 1" : "ZERO text overlays anywhere inside the panels"}, and a clean 3200K Hero Reveal in Panel 6. End storyboardPrompt with: "Avoid: extra fingers, deformed hands, living animal, real breathing animal, animal abuse, inconsistent color, overlapping actions, robotic animal face, cybernetic limbs, CGI gloss, floating tools, watermark, gibberish text."
 
 CRITICAL STUDIO QUALITY MANDATES (DO NOT VIOLATE):
-1) BEAST ARMOR SPECIFIC MANDATE (CRITICAL): The animal figurine MUST remain 100% natural, biological, and cute (real fur pattern, natural animal face, expressive biological animal eyes, normal animal legs, paws, ears, tail). NEVER replace the animal's head, legs, or body with cybernetics/robotics. The armor MUST be external snap-on/strap-on miniature tactical gear (tiny gunmetal chest/back harness, miniature shoulder guards, micro side-mounted accessories like twin mini gatling guns or canisters, tactical leather/fabric straps) placed with tweezers and fingers on a green cutting mat. Keep the cute, everyday natural animal character completely intact!
-2) SINGLE-ACTION LOCK (ANTI-OVERLAP): Each scene (1 to 6) MUST contain EXACTLY ONE simple physical action. NEVER combine two tasks in one clip (e.g., do NOT say "cut tape, flip lid, and pull car out"). Explicitly specify left hand stabilizing vs right hand acting whenever hands appear.
+1) INANIMATE MINIATURE FIGURINE MANDATE (FOR "beast" MODE): The subject MUST ALWAYS be described as an **inanimate miniature painted resin/PVC animal figurine (static collectible toy model, NOT a real living animal)**. NEVER describe breathing, blinking, or living flesh! Keep the figurine's sculpted cute face, painted fur/feather/scale texture, legs, ears, and tail completely intact (ZERO robot head, ZERO cyborg body!). Only attach external snap-on/strap-on miniature gunmetal/brass tactical armor plates, shoulder guards, canisters, or side-mounted mini accessories using tweezers and fingers on a green self-healing cutting mat.
+2) SINGLE-ACTION LOCK (ANTI-OVERLAP): Each scene (1 to 6) MUST contain EXACTLY ONE simple physical action. NEVER combine two tasks in one clip. Explicitly specify left hand stabilizing vs right hand acting whenever hands appear.
 3) CAMERA vs HAND RULE: During precision handwork scenes, lock the camera completely still ("static locked-off macro camera"). During dynamic camera movement (FPV chase or Scene 6 Hero Reveal), ZERO human hands may appear in the frame.
 4) ENGINEERING SANITY CHECK: Every mechanical part MUST be placed on its physically correct side.
-5) HERO REVEAL LIGHTING STABILITY (SCENE 6): Scene 6 MUST return to balanced warm 3200K lighting. Use a smooth slow macro push-in or gentle 3/4 orbit showcasing realistic fur/paint sheen and finished details.
+5) HERO REVEAL LIGHTING STABILITY (SCENE 6): Scene 6 MUST return to balanced warm 3200K lighting. Use a smooth slow macro push-in or gentle 3/4 orbit showcasing realistic painted sheen and finished tactical details.
 6) ANTI-LAZY AI: BANNED clichés ("dipping in water bowl + paintbrush", "wet rag wipe").
 7) INDONESIAN HAND & SKIN TONE LOCK: Whenever hands appear, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
 8) VISUAL REFERENCE LOCK: Scenes 2-6 'img' prompts MUST explicitly lock the exact MASTER IDENTITY SPEC from Scene 1.
-9) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, cybernetic animal face, robotic limbs, cyborg transformation, overlapping actions, parts placed on wrong side, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover${useTextOverlay ? "" : ", on-screen text, subtitles"}."
-10) CAPTION, HASHTAGS & EPISODIC PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English series-building question inviting viewers to pick the next animal/build, max 12 words]".
+9) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, living animal, breathing animal, blinking eyes, cybernetic animal face, robotic limbs, cyborg transformation, overlapping actions, parts placed on wrong side, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover${useTextOverlay ? "" : ", on-screen text, subtitles"}."
+10) CAPTION, HASHTAGS & EPISODIC PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English series-building question inviting viewers to pick the next miniature figurine/build, max 12 words]".
 11) ${textOverlayRule}
 
 ${loopAndCheckRule}
