@@ -138,13 +138,13 @@ Rules:
       return res.status(200).json({ idea: ideaText, provider: iOut.provider, era: era || "new" });
     }
 
-    // 2. 5 STORY BLUEPRINTS (AUTO ACAK ATAU KUNCI MANUAL)
+    // 2. 5 STORY BLUEPRINTS (SUDAH DIPERBAIKI AGAR URUTAN 100% LOGIS)
     const blueprintMap = {
-      A: "BLUEPRINT A (CLASSIC BUILD-UP): Start calm with sealed box/initial state in Scene 1 → tactile prep/unbox/switch check in Scenes 2-3 → physical action/test escalation in Scene 4-5 → dramatic hero reveal/loop in Scene 6.",
-      B: "BLUEPRINT B (HOOK-FIRST FLASH-FORWARD): Scene 1 opens IMMEDIATELY in the middle of peak dynamic action/FPV speed/satisfying payoff to shock the viewer → Scenes 2-4 cut back to unboxing/setup/function check → Scene 5 escalates back to peak action → Scene 6 locks the seamless loop.",
-      C: "BLUEPRINT C (OUTDOOR / RAW SURFACE TRANSITION): Begin unboxing/inspecting on a real outdoor concrete bench, car hood, or garage ledge → drop straight onto raw asphalt/concrete/gravel for gritty tactile motion & sound → sweeping low-angle finale.",
-      D: "BLUEPRINT D (EXTREME CONTRAST / DUAL SUBJECT): Feature a sharp visual contrast—stock vs custom, sealed vs unlocked, or matte dark shell vs blazing LED light-up—building tension across Scenes 1-4 before unleashing full speed/finish in Scenes 5-6.",
-      E: "BLUEPRINT E (PURE SOUND / DARK MOOD): Moody low-key lighting with a single focused desk lamp/spotlight/headlight glow in Scenes 1-3 maximizing crisp click/crinkle/servo foley → dramatic glowing taillight/reflection drift or macro sweep in Scenes 4-6."
+      A: "BLUEPRINT A (CLASSIC BUILD-UP): Strictly chronological order. Scene 1 = calm initial/sealed state → Scenes 2-5 = logical step-by-step physical progress (1 action per scene) → Scene 6 = full Hero Reveal in stable 3200K warm light with slow macro push-in.",
+      B: "BLUEPRINT B (HOOK-FIRST FLASH-FORWARD — STRICT ORDER): Scene 1 = brief 1.5s teaser flash of the FINISHED Hero Reveal (ZERO hands, NO mid-process cutting!) → Scene 2 = hard cut back to the true BEGINNING (sealed box / raw stock state) → Scenes 3-5 = logical chronological build/unbox/test steps (NEVER put unboxing after cutting!) → Scene 6 = full prolonged Hero Reveal (3-4s) matching Scene 1 for a seamless loop.",
+      C: "BLUEPRINT C (OUTDOOR / RAW SURFACE TRANSITION): Scene 1 = sealed/initial inspection on outdoor concrete bench or garage ledge → Scenes 2-4 = logical prep & function check → Scene 5 = gritty raw asphalt/concrete motion & sound → Scene 6 = clean low-angle Hero Reveal.",
+      D: "BLUEPRINT D (EXTREME CONTRAST / DUAL SUBJECT): Scene 1 = crisp visual contrast hook (raw/sealed vs finished/lit) → Scenes 2-5 = step-by-step transformation (strictly 1 single hand action per scene) → Scene 6 = dramatic Hero Reveal showcasing final gloss and details in steady 3200K light.",
+      E: "BLUEPRINT E (PURE SOUND / DARK MOOD): Low-key moody lighting with a single focused desk lamp/spotlight in Scenes 1-4 maximizing crisp click/crinkle/servo foley → Scene 5 = peak tactile/light-up action → Scene 6 = glowing taillight/reflection Hero Reveal sweep with zero hands."
     };
     const bpKeys = Object.keys(blueprintMap);
     const chosenBpKey = (bpLock && blueprintMap[bpLock]) ? bpLock : bpKeys[Math.floor(Math.random() * bpKeys.length)];
@@ -163,34 +163,34 @@ Rules:
       : style;
 
     const flowMap = {
-      AUTO: "AI AUTONOMOUS FLOW: Strictly follow the assigned STORY BLUEPRINT below to keep every generation fresh and structurally unique.",
+      AUTO: "AI AUTONOMOUS FLOW: Strictly follow the assigned STORY BLUEPRINT below to keep every generation fresh and structurally logical.",
       DETAIL_MACRO: "EXTREME MACRO & TEXTURE FOCUS: Prioritize ultra-close-up tactile shots of fine materials, surface grains, micro-scratches, paint layers, switches, and delicate tool/finger contact.",
       MECHANICAL_STEP: "PRECISION MECHANICAL & DISASSEMBLY FLOW: Emphasize screws, rivets, gears, interlocking joints, ratchets, linkages, and step-by-step hardware action.",
-      BEFORE_AFTER: "DRAMATIC BEFORE-AND-AFTER CONTRAST: Start with raw/cold/sealed condition in Scene 1, escalate physical transformation or wake-up sequence rapidly through Scenes 2-5, and deliver a jaw-dropping reveal in Scene 6.",
-      SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate hand movements with prolonged contact sounds (blister crinkle, precision slit, heavy latch clicks, key turns, gentle revs).",
-      FAST_RHYTHM: "HIGH-RETENTION RHYTHMIC CUTS: Snappy, decisive actions in every 3-second cut—zero wasted motion, rapid visual & audio payoff per scene.",
-      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete the opening/assembly in Scenes 1-3, then physically test rolling wheels, steering servo, switches, or FPV drift in Scenes 4-5 before the Scene 6 hero reveal."
+      BEFORE_AFTER: "DRAMATIC BEFORE-AND-AFTER CONTRAST: Start with raw/cold/sealed condition, escalate physical transformation logically through Scenes 2-5, and deliver a jaw-dropping Hero Reveal in Scene 6.",
+      SENSORY_SLOW: "DEEP RELAXATION & SLOW TACTILE ASMR: Unhurried, deliberate single hand movements with prolonged contact sounds (blister crinkle, precision slit, heavy latch clicks, key turns).",
+      FAST_RHYTHM: "HIGH-RETENTION RHYTHMIC CUTS: Snappy, decisive single actions in every 3-second cut—zero wasted motion, rapid visual & audio payoff per scene.",
+      FIELD_TEST: "BUILD + FUNCTIONAL TEST / DEMO: Complete opening/assembly in Scenes 1-3, physically test rolling wheels, steering servo, switches, or FPV drift in Scenes 4-5, finish with Scene 6 Hero Reveal."
     };
     const flowInstruction = flowMap[scOpt] || scOpt || flowMap.AUTO;
 
     const useTextOverlay = captionOpt !== "no";
     const textOverlayRule = useTextOverlay
-      ? `ON-SCREEN CAPTIONS, FOLEY & CAPCUT SFX ("script"): Write silent-storytelling on-screen text overlays (max 3-5 punchy English words per scene, NO spoken voiceover) + key ASMR foley cue for each timestamp, followed by exact English CapCut Sound Effects search keywords:
+      ? `ON-SCREEN CAPTIONS, FOLEY, J-CUT SOUND BRIDGE & CAPCUT SFX ("script"): Write silent-storytelling on-screen text overlays (max 3-5 punchy English words per scene, NO spoken voiceover) + key ASMR foley cue + brief J-Cut audio bridge tip per transition, followed by exact English CapCut Sound Effects search keywords:
 - 0:00-0:03 (Scene 1): [On-Screen Text] | [Key Foley Cue]
-- 0:03-0:06 (Scene 2): [On-Screen Text] | [Key Foley Cue]
-- 0:06-0:10 (Scene 3): [On-Screen Text] | [Key Foley Cue]
-- 0:10-0:14 (Scene 4): [On-Screen Text] | [Key Foley Cue]
-- 0:14-0:17 (Scene 5): [On-Screen Text] | [Key Foley Cue]
-- 0:17-0:20 (Scene 6): [On-Screen Text] | [Key Foley Cue]
+- 0:03-0:06 (Scene 2): [On-Screen Text] | [Key Foley Cue] | [J-Cut: start SFX 0.3s early]
+- 0:06-0:10 (Scene 3): [On-Screen Text] | [Key Foley Cue] | [J-Cut: audio bridge tip]
+- 0:10-0:14 (Scene 4): [On-Screen Text] | [Key Foley Cue] | [J-Cut: audio bridge tip]
+- 0:14-0:17 (Scene 5): [On-Screen Text] | [Key Foley Cue] | [J-Cut: audio bridge tip]
+- 0:17-0:20 (Scene 6 - Hero Reveal): [On-Screen Text] | [Key Foley Cue]
 
 CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms]`
-      : `PURE VISUAL & ASMR — NO ON-SCREEN TEXT ALLOWED ("script"): The user disabled on-screen captions. Do NOT add any text overlays in the video prompts or storyboard panel descriptions. In "script", provide ONLY key ASMR foley cues per timestamp + exact English CapCut SFX search keywords:
+      : `PURE VISUAL & ASMR — NO ON-SCREEN TEXT ALLOWED ("script"): The user disabled on-screen captions. Do NOT add any text overlays in the video prompts or storyboard panel descriptions. Provide ONLY key ASMR foley cues + J-Cut audio bridge tips + exact English CapCut SFX search keywords:
 - 0:00-0:03 (Scene 1): [Pure Foley Cue — NO text overlay]
-- 0:03-0:06 (Scene 2): [Pure Foley Cue — NO text overlay]
-- 0:06-0:10 (Scene 3): [Pure Foley Cue — NO text overlay]
-- 0:10-0:14 (Scene 4): [Pure Foley Cue — NO text overlay]
-- 0:14-0:17 (Scene 5): [Pure Foley Cue — NO text overlay]
-- 0:17-0:20 (Scene 6): [Pure Foley Cue — NO text overlay]
+- 0:03-0:06 (Scene 2): [Pure Foley Cue] | [J-Cut: start SFX 0.3s early]
+- 0:06-0:10 (Scene 3): [Pure Foley Cue] | [J-Cut: audio bridge tip]
+- 0:10-0:14 (Scene 4): [Pure Foley Cue] | [J-Cut: audio bridge tip]
+- 0:14-0:17 (Scene 5): [Pure Foley Cue] | [J-Cut: audio bridge tip]
+- 0:17-0:20 (Scene 6 - Hero Reveal): [Pure Foley Cue]
 
 CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms]`;
 
@@ -201,20 +201,20 @@ CAPCUT SFX SEARCH KEYWORDS: [5-6 short English search terms]`;
    - Curiosity Hook: ...
    - Satisfying/Sensory Hook: ...
    - Before-After/Contrast Hook: ...
-   + LOOP HOOK PAYOFF (how Scene 6 wraps smoothly back to the opening hook to trigger replays)
-3) 6-Scene Storyboard (0:00-0:20) — explicitly name the DISTINCT tool/action/camera angle used in each scene (Scenes 1-5 must use 5 completely different physical actions!)
-4) REAL-PROCESS CHECKLIST (4 short checks: step-by-step physical/environmental continuity, clean non-copyright ASMR audio without music, distinct variation from prior uploads, safe FB Pro originality).`;
+   + LOOP HOOK PAYOFF (how Scene 6 Hero Reveal wraps smoothly back to Scene 1)
+3) 6-Scene Storyboard (0:00-0:20) — explicitly name the ONE single physical action, tool, and camera rule (locked-off static vs camera glide) per scene.
+4) REAL-PROCESS CHECKLIST (4 short checks: chronological logic verified, engineering placement correct, clean ASMR audio without music, FB Pro originality).`;
 
     const pSchema = `"prompts":[
-  {"img":"Scene 1 ultra-detailed 70-95 word candid 9:16 still photo prompt","vid":"Scene 1 ultra-detailed 70-95 word Veo image-to-video motion & 3-layer ASMR audio prompt (0:00-0:03)","i2v":"Scene 1 45-60 word motion-only prompt assuming img is loaded"},
-  {"img":"Scene 2 starting with Visual Reference Lock ('Using the exact same subject, lighting, and surface from Scene 1...') + 70-95 word still photo prompt","vid":"Scene 2 ultra-detailed 70-95 word motion & ASMR audio prompt (0:03-0:06)","i2v":"Scene 2 45-60 word motion-only prompt"},
-  {"img":"Scene 3 starting with Visual Reference Lock + 70-95 word still photo prompt continuing from Scene 2","vid":"Scene 3 ultra-detailed 70-95 word motion & ASMR audio prompt (0:06-0:10)","i2v":"Scene 3 45-60 word motion-only prompt"},
-  {"img":"Scene 4 starting with Visual Reference Lock + 70-95 word still photo prompt continuing from Scene 3","vid":"Scene 4 ultra-detailed 70-95 word motion & ASMR audio prompt (0:10-0:14)","i2v":"Scene 4 45-60 word motion-only prompt"},
-  {"img":"Scene 5 starting with Visual Reference Lock + 70-95 word still photo prompt continuing from Scene 4","vid":"Scene 5 ultra-detailed 70-95 word motion & ASMR audio prompt (0:14-0:17)","i2v":"Scene 5 45-60 word motion-only prompt"},
-  {"img":"Scene 6 starting with Visual Reference Lock + 70-95 word final hero reveal still photo prompt","vid":"Scene 6 ultra-detailed 70-95 word cinematic 9:16 macro reveal shot for opening visual hook & seamless loop (0:17-0:20)","i2v":"Scene 6 45-60 word smooth camera-only reveal motion with zero hand motion"}
+  {"img":"Scene 1 ultra-detailed 70-95 word candid 9:16 still photo prompt","vid":"Scene 1 ultra-detailed 70-95 word Veo image-to-video single-action motion & 3-layer ASMR audio prompt (0:00-0:03)","i2v":"Scene 1 45-60 word single-action motion-only prompt assuming img is loaded"},
+  {"img":"Scene 2 starting with Visual Reference Lock ('Using the exact same subject, lighting, and surface from Scene 1...') + 70-95 word still photo prompt","vid":"Scene 2 ultra-detailed 70-95 word single-action motion & ASMR audio prompt (0:03-0:06)","i2v":"Scene 2 45-60 word single-action motion-only prompt"},
+  {"img":"Scene 3 starting with Visual Reference Lock + 70-95 word still photo prompt continuing logically from Scene 2","vid":"Scene 3 ultra-detailed 70-95 word single-action motion & ASMR audio prompt (0:06-0:10)","i2v":"Scene 3 45-60 word single-action motion-only prompt"},
+  {"img":"Scene 4 starting with Visual Reference Lock + 70-95 word still photo prompt continuing logically from Scene 3","vid":"Scene 4 ultra-detailed 70-95 word single-action motion & ASMR audio prompt (0:10-0:14)","i2v":"Scene 4 45-60 word single-action motion-only prompt"},
+  {"img":"Scene 5 starting with Visual Reference Lock + 70-95 word still photo prompt continuing logically from Scene 4","vid":"Scene 5 ultra-detailed 70-95 word single-action motion & ASMR audio prompt (0:14-0:17)","i2v":"Scene 5 45-60 word single-action motion-only prompt"},
+  {"img":"Scene 6 starting with Visual Reference Lock + 70-95 word final Hero Reveal still photo prompt in steady warm 3200K lighting (no harsh purple UV light jump)","vid":"Scene 6 ultra-detailed 70-95 word cinematic 9:16 Hero Reveal (slow macro push-in / 3/4 glide, ZERO hands) for satisfying ending & seamless loop (0:17-0:20)","i2v":"Scene 6 45-60 word smooth camera-only Hero Reveal glide with zero hand motion"}
 ]`;
 
-    const prompt = `Create a hyper-realistic 9:16 vertical (20s) ASMR video pack for US/EU Facebook Reels.
+    const prompt = `Create a hyper-realistic 9:16 vertical (20s) ASMR video pack for US/EU Facebook Reels & YouTube Shorts.
 Category: ${modeDesc}
 Subject: ${subj}
 Condition/Focus: ${cond || "Standard"}
@@ -225,32 +225,26 @@ ASSIGNED STORY BLUEPRINT: ${pickedBlueprint}
 ${mode === "rcdrift" ? `ASSIGNED FPV DRIFT CAMERA ANGLE FOR ACTION SCENES: ${pickedFpv}\n` : ""}${extraLine}
 REQUIRED NEW MASTER FIELDS:
 1) "identity": A single crisp 1-line MASTER IDENTITY SPEC (18-30 words) locking the exact object color, trim/wheels/decal, surface material, and lighting direction/temperature (e.g., 3200K warm desk lamp on left) so every panel and scene stays 100% consistent.
-2) "storyboardPrompt": ONE single ready-to-copy 140-190 word prompt to generate a vertical 9:16 **6-panel storyboard grid (2 columns x 3 rows)** in one single image generation! It MUST include: the exact MASTER IDENTITY SPEC, realistic candid smartphone photography aesthetic, natural Southeast Asian / Indonesian sawo matang hands, numbered panels 1 to 6 with timestamps (0:00-0:20), distinct physical action & camera angle per panel, crisp ASMR sensory details, ${useTextOverlay ? "subtle hook cue in Panel 1" : "ZERO text overlays anywhere inside the panels"}, and seamless loop payoff in Panel 6. End storyboardPrompt with: "Avoid: extra fingers, deformed hands, inconsistent car color/wheels, CGI gloss, floating tools, watermark, gibberish text."
+2) "storyboardPrompt": ONE single ready-to-copy 140-190 word prompt to generate a vertical 9:16 **6-panel storyboard grid (2 columns x 3 rows)** in one single image generation! Include: the exact MASTER IDENTITY SPEC, realistic candid smartphone photography aesthetic, natural Southeast Asian / Indonesian sawo matang hands (only when hands are needed), numbered panels 1 to 6 with timestamps (0:00-0:20), strictly chronological logical order, ONE clear action per panel, ${useTextOverlay ? "subtle hook cue in Panel 1" : "ZERO text overlays anywhere inside the panels"}, and a clean 3200K Hero Reveal in Panel 6. End storyboardPrompt with: "Avoid: extra fingers, deformed hands, inconsistent car color/wheels, brake rotors placed outside wheels, overlapping actions, CGI gloss, floating tools, watermark, gibberish text."
 
-ANTI-LAZY AI / HIGH-VARIETY MANDATE:
-- BANNED LAZY CLICHÉS: Do NOT default to "dipping in water bowl + brushing with a paintbrush" or generic "wiping with a wet rag".
-- RC DRIFT & FPV CHASE ("rcdrift"): Combine tactile unboxing/switch-click/servo steering/throttle blip with high-speed ground-level FPV drone chase shots using the ASSIGNED FPV DRIFT CAMERA ANGLE above.
-- UNBOXING ASMR ("unboxing"): 5 distinct tactile steps (tap blister, precision slit/acetone card-saver peel, crisp shell crinkle, metallic body tap, free-wheel rolling test).
-- ENGINE START ("engine"): door latch pull, key turn click, gauge sweep, hood prop click, cold-start rumble, pop-up lights, shifter click, suspension bounce.
-- EXTREME MODIFICATION ("car", "realmod", "beast"): radical physical fabrication (Dremel cut, epoxy putty, brass wire cage, UV-resin cure).
-- NO two consecutive scenes may share the same hand motion, tool/button, or camera angle!
-
-STRICT REALISM & CONTINUITY RULES:
-1) Candid handheld smartphone / micro FPV drone footage, raw realistic textures, NO CGI gloss, NO talking voiceover, NO background music, rich 3-layer tactile ASMR foley.
-2) INDONESIAN HAND & SKIN TONE LOCK: Whenever human hands/fingers appear in ANY prompt, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
-3) ANTI-GLITCH & SINGLE-INSTANCE LOCK: Every object/tool must be physically held or moved (never floating).
-4) VISUAL REFERENCE LOCK: Scenes 2-6 'img' prompts MUST explicitly lock the exact MASTER IDENTITY SPEC from Scene 1.
-5) SCENE 6 CONSTRAINT: Cinematic 9:16 macro/low-angle hero reveal or FPV slide-in loop payoff, smooth camera glide only, ZERO hand motion, ZERO morphing.
-6) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover, repetitive back-and-forth motion${useTextOverlay ? "" : ", on-screen text, subtitles"}."
-7) CAPTION, HASHTAGS & PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English engagement question, max 10 words]".
-8) ${textOverlayRule}
+CRITICAL STUDIO QUALITY MANDATES (DO NOT VIOLATE):
+1) SINGLE-ACTION LOCK (ANTI-OVERLAP): Each scene (1 to 6) MUST contain EXACTLY ONE simple physical action. NEVER combine two tasks in one clip (e.g., do NOT say "cut tape, flip lid, and pull car out"). Explicitly specify left hand stabilizing vs right hand acting whenever hands appear.
+2) CAMERA vs HAND RULE: During precision handwork scenes, lock the camera completely still ("static locked-off macro camera"). During dynamic camera movement (FPV chase or Scene 6 Hero Reveal), ZERO human hands may appear in the frame.
+3) ENGINEERING SANITY CHECK: Every mechanical part MUST be placed on its physically correct side. NEVER place brake rotors outside wheel spokes (wheels must be removed first, or restrict detailing/tweezers to exterior panels/wings/decals).
+4) HERO REVEAL LIGHTING STABILITY (SCENE 6): Scene 6 MUST return to balanced warm 3200K lighting—NEVER jump straight from bright purple UV curing light into the final reveal shot. Use a smooth slow macro push-in or gentle 3/4 orbit showcasing metallic paint sheen and finished details.
+5) ANTI-LAZY AI: BANNED clichés ("dipping in water bowl + paintbrush", "wet rag wipe").
+6) INDONESIAN HAND & SKIN TONE LOCK: Whenever hands appear, explicitly describe natural Southeast Asian / Indonesian warm medium-tan (sawo matang) skin tone, realistic skin pores, knuckles, and clean short fingernails.
+7) VISUAL REFERENCE LOCK: Scenes 2-6 'img' prompts MUST explicitly lock the exact MASTER IDENTITY SPEC from Scene 1.
+8) End EVERY 'img', 'vid', and 'i2v' prompt with: "Avoid: extra fingers, deformed hands, skin tone shift, overlapping actions, parts placed on wrong side, floating tools, teleported parts, morphing metal, CGI gloss, background music, voiceover${useTextOverlay ? "" : ", on-screen text, subtitles"}."
+9) CAPTION, HASHTAGS & EPISODIC PINNED COMMENT ("tag"): 1 short casual American English caption (max 15 words) + exactly 5 high-intent US/EU English hashtags (NO #fyp #viral #reels) + newline "PINNED COMMENT: [1 short casual English series-building question inviting viewers to pick the next color/build, max 12 words]".
+10) ${textOverlayRule}
 
 ${loopAndCheckRule}
 
 Return ONLY valid JSON (no markdown fences) with exact keys:
 {"identity":"...","storyboardPrompt":"...","story":"...",${pSchema},"script":"...","tag":"caption + 5 hashtags + pinned comment"}`;
 
-    const gOut = await callGeminiWithFallback(prompt, true, 1.05);
+    const gOut = await callGeminiWithFallback(prompt, true, 1.02);
     if (!gOut.ok) return res.status(200).json({ raw: gOut.raw });
 
     let cleanTxt = (gOut.text || "").replace(/```json|```/gi, "").trim();
