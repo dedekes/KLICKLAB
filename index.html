@@ -2,83 +2,224 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111111">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0d0d0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>KlickLab ASMR Studio</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:system-ui,sans-serif;background:#111;color:#eee;padding:12px;margin:0;max-width:720px;margin-inline:auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.left-top{display:flex;align-items:center;gap:10px}
-.hbtn{width:40px;height:40px;margin:0;padding:0;background:#2c2c2e;color:#fff;border:1px solid #3a3a3c;border-radius:10px;font-size:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.cfgbtn{width:auto;padding:0 12px;font-size:11px;font-weight:700;color:#8e8e93}
-.card{background:#1c1c1e;border-radius:12px;padding:14px;margin-bottom:12px;border:1px solid #2c2c2e}
-h2{margin:0;font-size:15px;color:#ff9f0a}
-h3{margin:0 0 6px;font-size:13px;color:#30d158;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.badge-ai{font-size:10px;padding:3px 7px;border-radius:6px;background:#2c2c2e;color:#ff9f0a;border:1px solid #3a3a3c;text-transform:none}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-.tab{padding:9px 6px;text-align:center;border-radius:8px;background:#2c2c2e;color:#d1d1d6;font-size:11px;font-weight:700;cursor:pointer;border:1px solid #3a3a3c;user-select:none}
-.tab.active{background:#ff9f0a;color:#000;border-color:#ff9f0a}
-.era-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.era-btn{padding:8px;border-radius:8px;background:#2c2c2e;color:#d1d1d6;border:1px solid #3a3a3c;font-size:11px;font-weight:700;cursor:pointer;margin-top:0}
-.era-btn.active{background:#0a84ff;color:#fff;border-color:#0a84ff}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-label{display:block;font-size:11px;color:#a1a1a6;margin-top:8px}
-input,select,button{width:100%;padding:10px;margin-top:4px;border-radius:8px;border:1px solid #3a3a3c;background:#2c2c2e;color:#fff;font-size:13px}
+:root{
+  --bg:#0d0d0f;
+  --card:#16161a;
+  --card-soft:#1e1e24;
+  --line:#2a2a32;
+  --text:#f2f2f5;
+  --muted:#9a9aa6;
+  --accent:#ff9f0a;
+  --blue:#0a84ff;
+  --green:#30d158;
+  --danger:#ff453a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(circle at top,#1a1714 0%,var(--bg) 42%);
+  color:var(--text);
+  padding:12px 12px 36px;
+  margin:0 auto;
+  max-width:740px;
+  min-height:100vh;
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.left-top{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-wrap{display:flex;flex-direction:column}
+h2{margin:0;font-size:16px;font-weight:800;color:var(--accent);letter-spacing:.2px;line-height:1.15}
+.sub-brand{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.2px}
+.hbtn{
+  width:40px;height:40px;margin:0;padding:0;
+  background:var(--card-soft);color:#fff;
+  border:1px solid var(--line);border-radius:11px;
+  font-size:17px;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:transform .12s ease,background .15s ease
+}
+.hbtn:active{transform:scale(.95)}
+.cfgbtn{width:auto;padding:0 12px;font-size:11px;font-weight:700;color:#d1d1db}
+
+.card{
+  background:var(--card);
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:12px;
+  border:1px solid var(--line);
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+}
+h3{
+  margin:0 0 10px;font-size:12.5px;font-weight:800;
+  color:var(--green);text-transform:uppercase;letter-spacing:.4px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+.badge-ai{
+  font-size:10px;font-weight:700;padding:4px 8px;border-radius:99px;
+  background:rgba(255,159,10,.14);color:var(--accent);
+  border:1px solid rgba(255,159,10,.35);text-transform:none;letter-spacing:0
+}
+
+.section-label{
+  display:block;font-size:11px;font-weight:700;color:var(--muted);
+  margin:12px 0 5px;text-transform:uppercase;letter-spacing:.35px
+}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.tab{
+  padding:9px 6px;text-align:center;border-radius:10px;
+  background:var(--card-soft);color:#d1d1db;
+  font-size:11px;font-weight:700;cursor:pointer;
+  border:1px solid var(--line);user-select:none;
+  line-height:1.2;transition:all .14s ease
+}
+.tab:active{transform:scale(.97)}
+.tab.active{
+  background:var(--accent);color:#000;border-color:var(--accent);
+  box-shadow:0 2px 10px rgba(255,159,10,.3)
+}
+
+.era-row,.dur-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.era-btn,.dur-btn{
+  padding:9px 8px;border-radius:10px;
+  background:var(--card-soft);color:#d1d1db;
+  border:1px solid var(--line);font-size:11.5px;font-weight:700;
+  cursor:pointer;margin-top:0;transition:all .14s ease
+}
+.era-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dur-btn.active{background:var(--green);color:#000;border-color:var(--green)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media (max-width:420px){
+  .tabs{grid-template-columns:repeat(3,1fr);gap:5px}
+  .tab{font-size:10.5px;padding:8px 4px}
+  .grid2{grid-template-columns:1fr}
+}
+
+label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:10px}
+input,select,button{
+  width:100%;padding:11px 12px;margin-top:4px;
+  border-radius:10px;border:1px solid var(--line);
+  background:var(--card-soft);color:var(--text);font-size:13px;
+  outline:none;transition:border-color .15s ease
+}
+input:focus,select:focus{border-color:var(--accent)}
 .subj-row{display:flex;gap:8px;align-items:center;margin-top:4px}
 .subj-row input{margin-top:0;flex:1}
-.btn-rnd{width:auto;margin-top:0;padding:10px 12px;background:#3a3a3c;color:#ff9f0a;font-size:12px;font-weight:700;border:1px solid #525255;cursor:pointer;white-space:nowrap}
-.btn-gen{background:#ff9f0a;color:#000;font-weight:700;border:none;cursor:pointer;margin-top:12px}
-.btn-all{background:#0a84ff;color:#fff;font-weight:700;border:none;cursor:pointer;margin-top:6px}
-button:disabled{opacity:.6}
-pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;border-radius:8px;font-size:12px;line-height:1.45;border:1px solid #2c2c2e;margin:0}
-.spec-box{background:#122117;border:1px solid #30d158;color:#b8f7ca;padding:8px 10px;border-radius:8px;font-size:11px;margin-bottom:8px;line-height:1.4}
-.cp{background:#30d158;color:#000;margin-top:8px;padding:8px 10px;font-size:12px;font-weight:700;border:none;cursor:pointer;width:auto;display:inline-block;margin-right:6px}
-.cp-b{background:#0a84ff;color:#fff}
-.cp-g{background:#30d158;color:#000}
-.pitem{background:#141416;border:1px solid #2c2c2e;border-radius:8px;padding:10px;margin-top:10px}
-.lbl{font-size:11px;color:#ff9f0a;font-weight:700;margin:8px 0 3px}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;z-index:90}
-.overlay.open{display:block}
-.drawer{position:fixed;top:0;left:-295px;width:280px;max-width:85vw;height:100%;background:#18181b;border-right:1px solid #2c2c2e;z-index:100;transition:left .2s ease;display:flex;flex-direction:column;padding:14px}
-.drawer.open{left:0}
-.dhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #2c2c2e}
-.dlist{flex:1;overflow-y:auto;margin-top:10px}
-.hitem{background:#232326;border:1px solid #323236;border-radius:9px;padding:9px;margin-bottom:8px;cursor:pointer;position:relative}
-.htitle{font-size:12px;font-weight:700;color:#fff;padding-right:46px}
-.hmeta{font-size:10px;color:#8e8e93;margin-top:3px}
-.hpin,.hdel{position:absolute;top:7px;width:22px;height:22px;margin:0;padding:0;background:transparent;border:none;font-size:13px;cursor:pointer}
-.hpin{right:28px;color:#ff9f0a}
-.hdel{right:4px;color:#ff453a}
-.api-box{background:#141416;border:1px solid #3a3a3c;border-radius:10px;padding:12px;margin-bottom:10px;display:none}
+.btn-rnd{
+  width:auto;margin-top:0;padding:11px 13px;
+  background:rgba(255,159,10,.14);color:var(--accent);
+  font-size:12px;font-weight:700;border:1px solid rgba(255,159,10,.4);
+  cursor:pointer;white-space:nowrap
+}
+.btn-gen{
+  background:linear-gradient(135deg,#ffb340,#ff8c00);
+  color:#000;font-weight:800;font-size:14px;
+  border:none;cursor:pointer;margin-top:14px;padding:13px;
+  border-radius:12px;box-shadow:0 6px 18px rgba(255,140,0,.28)
+}
+.btn-all{
+  background:var(--blue);color:#fff;font-weight:700;
+  border:none;cursor:pointer;padding:12px;border-radius:12px;margin-top:0
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+
+pre{
+  white-space:pre-wrap;word-break:break-word;
+  background:#09090b;padding:11px;border-radius:10px;
+  font-size:12px;line-height:1.5;color:#e5e5ea;
+  border:1px solid var(--line);margin:0
+}
+.spec-box{
+  background:rgba(48,209,88,.1);border:1px solid rgba(48,209,88,.4);
+  color:#c5f9d3;padding:9px 11px;border-radius:10px;
+  font-size:11.5px;margin-bottom:9px;line-height:1.45
+}
+.cp{
+  background:var(--accent);color:#000;margin-top:8px;
+  padding:8px 12px;font-size:11.5px;font-weight:700;
+  border:none;border-radius:8px;cursor:pointer;
+  width:auto;display:inline-flex;align-items:center;margin-right:6px
+}
+.cp-b{background:var(--blue);color:#fff}
+.cp-g{background:var(--green);color:#000}
+.cp-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cp-row .cp{margin:0}
+
+.pitem{
+  background:#121216;border:1px solid var(--line);
+  border-radius:12px;padding:12px;margin-top:10px
+}
+.phead{
+  font-size:12px;font-weight:800;color:#fff;
+  display:flex;justify-content:space-between;align-items:center;
+  padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:6px
+}
+.lbl{font-size:10.5px;color:var(--accent);font-weight:700;margin:9px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+
+.api-box{
+  background:#111115;border:1px solid var(--line);
+  border-radius:12px;padding:12px;margin-bottom:12px;display:none
+}
 .api-box.open{display:block}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;z-index:90;backdrop-filter:blur(2px)}
+.overlay.open{display:block}
+.drawer{
+  position:fixed;top:0;left:-300px;width:285px;max-width:86vw;height:100%;
+  background:#141418;border-right:1px solid var(--line);z-index:100;
+  transition:left .22s ease;display:flex;flex-direction:column;padding:14px
+}
+.drawer.open{left:0}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dlist{flex:1;overflow-y:auto;margin-top:10px}
+.hitem{
+  background:var(--card-soft);border:1px solid var(--line);
+  border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer;position:relative
+}
+.htitle{font-size:12px;font-weight:700;color:#fff;padding-right:48px;line-height:1.3}
+.hmeta{font-size:10px;color:var(--muted);margin-top:4px}
+.hpin,.hdel{position:absolute;top:8px;width:22px;height:22px;margin:0;padding:0;background:transparent;border:none;font-size:13px;cursor:pointer}
+.hpin{right:28px;color:var(--accent)}
+.hdel{right:5px;color:var(--danger)}
 </style>
 </head>
 <body>
 <div class="overlay" id="ov"></div>
 <div class="drawer" id="drw">
-  <div class="dhead"><span style="font-weight:700;font-size:14px;color:#ff9f0a">Riwayat Generate</span><button type="button" id="btnCloseDrw" class="hbtn" style="width:30px;height:30px;font-size:14px">X</button></div>
-  <input id="hSearch" placeholder="Cari riwayat..." style="margin-top:10px;padding:8px;font-size:12px">
+  <div class="dhead">
+    <span style="font-weight:800;font-size:14px;color:#ff9f0a">Riwayat Generate</span>
+    <button type="button" id="btnCloseDrw" class="hbtn" style="width:32px;height:32px;font-size:13px">✕</button>
+  </div>
+  <input id="hSearch" placeholder="Cari riwayat..." style="margin-top:10px;padding:9px;font-size:12px">
   <div class="dlist" id="hList"></div>
 </div>
 
 <div class="card">
   <div class="topbar">
-    <div class="left-top"><button type="button" id="btnOpenDrw" class="hbtn">&#9776;</button><h2>KlickLab ASMR Studio</h2></div>
+    <div class="left-top">
+      <button type="button" id="btnOpenDrw" class="hbtn" title="Riwayat">&#9776;</button>
+      <div class="brand-wrap">
+        <h2>KlickLab ASMR Studio</h2>
+        <span class="sub-brand">Collector-Grade Realism &amp; A/B Tester</span>
+      </div>
+    </div>
     <button type="button" id="btnToggleApi" class="hbtn cfgbtn">Custom Key</button>
   </div>
 
   <div class="api-box" id="apiBox">
-    <label for="apiKey">API Key Pribadi (Opsional — kosongkan untuk memakai server gratis)</label>
+    <label for="apiKey" style="margin-top:0">API Key Pribadi (Opsional — kosongkan untuk server gratis)</label>
     <input id="apiKey" type="password" placeholder="Opsional: AIzaSy...">
     <label for="apiModel">Model AI</label>
     <input id="apiModel" value="gemini-3.5-flash-lite">
   </div>
 
+  <span class="section-label" style="margin-top:4px">Pilih Mode Konten</span>
   <div class="tabs" id="tabsBox">
-    <button type="button" class="tab active" data-mode="car">1. Mobil</button>
-    <button type="button" class="tab" data-mode="beast">2. Dino/Beast</button>
+    <button type="button" class="tab active" data-mode="car">1. Mobil 1:64</button>
+    <button type="button" class="tab" data-mode="beast">2. Beast Figurine</button>
     <button type="button" class="tab" data-mode="restore">3. Restorasi</button>
     <button type="button" class="tab" data-mode="antique">4. Antik/Kecil</button>
     <button type="button" class="tab" data-mode="tinyfix">5. Mini Fix</button>
@@ -86,74 +227,112 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     <button type="button" class="tab" data-mode="nature">7. Alam</button>
     <button type="button" class="tab" data-mode="rain">8. Hujan</button>
     <button type="button" class="tab" data-mode="transform">9. Transformasi</button>
-    <button type="button" class="tab" data-mode="carreview">10. Review Miniatur</button>
-    <button type="button" class="tab" data-mode="realmod">11. Mod Mobil Asli</button>
-    <button type="button" class="tab" data-mode="realreview">12. Review Mobil Asli</button>
-    <button type="button" class="tab" data-mode="engine">13. Cold Start &amp; Fitur</button>
+    <button type="button" class="tab" data-mode="carreview">10. Review Mini</button>
+    <button type="button" class="tab" data-mode="realmod">11. Mod 1:1</button>
+    <button type="button" class="tab" data-mode="realreview">12. Review 1:1</button>
+    <button type="button" class="tab" data-mode="engine">13. Cold Start</button>
     <button type="button" class="tab" data-mode="unboxing">14. Unboxing HW</button>
-    <button type="button" class="tab" data-mode="rcdrift">15. RC Drift &amp; FPV</button>
+    <button type="button" class="tab" data-mode="rcdrift">15. RC Unbox &amp; Rev</button>
   </div>
 
-  <label>Era Ide Mobil (Auto-Update AI)</label>
-  <div class="era-row">
-    <button type="button" class="era-btn active" data-era="new" id="eraNew">Mobil Baru (2022–2026+)</button>
-    <button type="button" class="era-btn" data-era="old" id="eraOld">Mobil Lama (1960–1999)</button>
+  <div class="grid2" style="margin-top:4px">
+    <div>
+      <span class="section-label">Durasi &amp; Format</span>
+      <div class="dur-row">
+        <button type="button" class="dur-btn active" data-dur="20" id="dur20">20d (6 Adegan)</button>
+        <button type="button" class="dur-btn" data-dur="10" id="dur10">10d (Unbox+Rev)</button>
+      </div>
+    </div>
+    <div>
+      <span class="section-label">Era Ide Mobil</span>
+      <div class="era-row">
+        <button type="button" class="era-btn active" data-era="new" id="eraNew">Baru (2022+)</button>
+        <button type="button" class="era-btn" data-era="old" id="eraOld">Klasik (60–99)</button>
+      </div>
+    </div>
   </div>
 
   <label for="subj">Nama Objek / Subjek</label>
-  <div class="subj-row"><input id="subj" placeholder="Nama objek / subjek..."><button type="button" class="btn-rnd" id="btnRnd">Acak Ide AI</button></div>
+  <div class="subj-row">
+    <input id="subj" placeholder="Nama objek / subjek...">
+    <button type="button" class="btn-rnd" id="btnRnd">Acak Ide AI</button>
+  </div>
 
   <div id="condWrap" style="display:none"><label for="cond">Kondisi / Fokus</label><select id="cond"></select></div>
-  <label for="st">Gaya / Tekstur</label><select id="st"></select>
+  <label for="st">Gaya / Latar / Tekstur</label><select id="st"></select>
 
   <div class="grid2">
     <div>
       <label for="bpLock">Kunci Story Blueprint</label>
       <select id="bpLock">
         <option value="AUTO">Auto Acak (A–E)</option>
-        <option value="A">Kunci A: Classic Build</option>
-        <option value="B">Kunci B: Hook-First</option>
-        <option value="C">Kunci C: Outdoor Raw</option>
-        <option value="D">Kunci D: Kontras Ekstrem</option>
-        <option value="E">Kunci E: Dark Mood</option>
+        <option value="A">A: Classic Build</option>
+        <option value="B">B: Hook-First</option>
+        <option value="C">C: Collector Bench</option>
+        <option value="D">D: Kontras Ekstrem</option>
+        <option value="E">E: Dark Mood</option>
       </select>
     </div>
     <div>
       <label for="captionOpt">On-Screen Caption</label>
       <select id="captionOpt">
-        <option value="yes">Pakai Teks Layar</option>
         <option value="no">Tanpa Teks (Pure ASMR)</option>
+        <option value="yes">Pakai Hook Teks (Script)</option>
       </select>
     </div>
   </div>
 
-  <label for="scOpt">Variasi Alur Scene (6 Adegan)</label>
+  <label for="scOpt">Variasi Alur Scene</label>
   <select id="scOpt">
     <option value="AUTO">0. AI Berpikir Mandiri (Sesuai Blueprint)</option>
-    <option value="DETAIL_MACRO">1. Fokus Makro Detail &amp; Tekstur Halus</option>
-    <option value="MECHANICAL_STEP">2. Fokus Mekanikal &amp; Bongkar Pasang Presisi</option>
-    <option value="BEFORE_AFTER">3. Kontras Before-After Ekstrem</option>
-    <option value="SENSORY_SLOW">4. Slow-Motion Taktil &amp; Relaksasi Dalam</option>
-    <option value="FAST_RHYTHM">5. Ritme Cepat &amp; Padat (High-Retention Cut)</option>
-    <option value="FIELD_TEST">6. Buka/Rakit + Uji Fungsi Nyata (Rolling/Drift)</option>
+    <option value="PREMIUM_UNBOX_10S">1. Premium Box Unbox (3d) + Car Review (7d)</option>
+    <option value="DETAIL_MACRO">2. Fokus Makro Detail &amp; Tekstur Halus</option>
+    <option value="MECHANICAL_STEP">3. Fokus Mekanikal &amp; Bongkar Pasang Presisi</option>
+    <option value="BEFORE_AFTER">4. Kontras Before-After Ekstrem</option>
+    <option value="SENSORY_SLOW">5. Slow-Motion Taktil &amp; Relaksasi Dalam</option>
+    <option value="FAST_RHYTHM">6. Ritme Cepat &amp; Padat (High-Retention Cut)</option>
+    <option value="FIELD_TEST">7. Buka/Rakit + Uji Fungsi Nyata (Rolling/LED)</option>
   </select>
 
-  <label for="extraNote">Detail Tambahan (Opsional)</label><input id="extraNote" placeholder="cth: cone oranye mini, aspal basah malam, lampu kuning...">
-  <button type="button" class="btn-gen" id="b">Generate Storyboard + 6 Prompt + Hashtag</button>
+  <label for="extraNote">Detail Tambahan (Opsional)</label>
+  <input id="extraNote" placeholder="cth: lampu meja 3200K kiri, alas kulit hitam, kotak akrilik...">
+
+  <button type="button" class="btn-gen" id="b">Generate Studio Pack</button>
 </div>
 
 <div id="outWrap" style="display:none">
   <div class="card">
-    <h3><span>0. Prompt Storyboard 6-Panel Siap Salin</span><span class="badge-ai" id="aiBadge">via Gemini</span></h3>
+    <h3>
+      <span id="sbTitle">0. Prompt Storyboard Siap Salin</span>
+      <span class="badge-ai" id="aiBadge">via Gemini</span>
+    </h3>
     <div id="outIdentity" class="spec-box" style="display:none"></div>
     <pre id="outSbPrompt"></pre>
-    <button type="button" class="cp cp-b" id="btnCpSb">Copy Prompt Storyboard 6-Panel</button>
+    <button type="button" class="cp cp-b" id="btnCpSb">Copy Prompt Storyboard</button>
   </div>
 
-  <div class="card"><h3>1. Loop Hook, Storyboard &amp; Checklist</h3><pre id="outStory"></pre><button type="button" class="cp" id="btnCpStory">Copy Hook &amp; Storyboard</button></div>
-  <div class="card"><h3>2. 6 Prompt Gambar, Video (T2V) &amp; I2V Motion</h3><div id="outPrompts"></div></div>
-  <div class="card"><h3>3. Caption, Hashtag &amp; Pinned Comment</h3><pre id="outTag"></pre><button type="button" class="cp" id="btnCpTag">Copy Caption &amp; Hashtag</button></div>
-  <div class="card"><h3>4. On-Screen Caption, Foley &amp; SFX CapCut</h3><pre id="outScript"></pre><button type="button" class="cp" id="btnCpScript">Copy Foley &amp; SFX</button></div>
+  <div class="card">
+    <h3><span>1. Loop Hook, Storyboard &amp; Checklist</span></h3>
+    <pre id="outStory"></pre>
+    <button type="button" class="cp" id="btnCpStory">Copy Hook &amp; Storyboard</button>
+  </div>
+
+  <div class="card">
+    <h3><span id="promptsTitle">2. Prompt Gambar, Video (T2V) &amp; I2V Motion</span></h3>
+    <div id="outPrompts"></div>
+  </div>
+
+  <div class="card">
+    <h3><span>3. Caption, Hashtag &amp; Pinned Comment</span></h3>
+    <pre id="outTag"></pre>
+    <button type="button" class="cp" id="btnCpTag">Copy Caption &amp; Hashtag</button>
+  </div>
+
+  <div class="card">
+    <h3><span>4. Foley &amp; SFX CapCut</span></h3>
+    <pre id="outScript"></pre>
+    <button type="button" class="cp" id="btnCpScript">Copy Foley &amp; SFX</button>
+  </div>
 
   <div class="card">
     <button type="button" class="btn-all" id="btnCpAll">Copy Semua Paket (1-Klik Backup)</button>
@@ -162,26 +341,34 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
 
 <script>
 (function(){
-  var BADGES={car:"Mobil 1:64",beast:"Dino/Beast",restore:"Restorasi",antique:"Antik/Kecil",tinyfix:"Mini Fix",slicing:"Irisan Taktil",nature:"Alam",rain:"Hujan",transform:"Transformasi",carreview:"Review Miniatur",realmod:"Mod Mobil Asli",realreview:"Review Mobil Asli",engine:"Cold Start & Fitur",unboxing:"Unboxing HW",rcdrift:"RC Drift FPV"};
+  var BADGES={
+    car:"Mobil 1:64",beast:"Beast Figurine",restore:"Restorasi",antique:"Antik/Kecil",
+    tinyfix:"Mini Fix",slicing:"Irisan Taktil",nature:"Alam",rain:"Hujan",
+    transform:"Transformasi",carreview:"Review Mini",realmod:"Mod 1:1",
+    realreview:"Review 1:1",engine:"Cold Start",unboxing:"Unboxing HW",rcdrift:"RC Unbox & Rev"
+  };
+
   var CFG={
-    car:{ph:"Nama mobil miniatur 1:64 (cth: 2024 Porsche GT3 RS / 1991 Katana)",def:"2024 Porsche 911 GT3 RS (992)",styles:["Extreme Carbon Widebody + GT Wing","Mad Max / Apocalyptic Armored Build","NASA Mars Rover Titanium Spec","Baja Trophy Truck / Extreme Lift Kit","Tracked Snow Crawler / Tank Conversion","Exposed Twin-Turbo Cutaway Build","Clean JDM Street Build","Jetour T2 Boxy Off-Road Conversion","Mercedes G-Wagon Brabus Boxy Spec","Castrol / Martini Heritage Rally Livery","Red Bull Motorsport Drift Spec","Japanese Official Police Spec","Restomod Classic Heritage Build","Sleeper Build","4x4 Trail Rig Rock Crawler","Liberty Walk / Rocket Bunny Widebody","RWB Style + Big GT Wing","Initial D Panda Spec","Rusted Rat-Rod Build","Zamac Mirror Chrome Polish"]},
-    beast:{ph:"Nama hewan / makhluk (cth: Harimau, Ayam, Gorilla)",def:"Harimau",styles:["Scrapyard Hydraulic Mech","Heavy Siege Artillery","Stealth Recon Exo","Cyber-Samurai Chassis"]},
-    restore:{ph:"Nama benda rusak / berkarat",def:"1980s Rusted Diecast Truck",conds:["Rusted & Corroded","Caked in Dried Mud & Dirt","Cracked, Scratched & Damaged","Weathered, Grimy & Sun-Faded"],styles:["Factory-Fresh Mint Restoration","Cleaned & Brushed Surface Restoration","Restored Collector Display Finish"]},
+    car:{ph:"Nama mobil miniatur 1:64 (cth: 2024 Porsche GT3 RS / 1991 Katana)",def:"2024 Porsche 911 GT3 RS (992)",styles:["Clean JDM Street Build","Extreme Carbon Widebody + GT Wing","Jetour T2 Boxy Off-Road Conversion","Castrol / Martini Heritage Rally Livery","Restomod Classic Heritage Build","Liberty Walk / Rocket Bunny Widebody","Initial D Panda Spec","4x4 Trail Rig Rock Crawler","Sleeper Build","Zamac Mirror Chrome Polish"]},
+    beast:{ph:"Miniatur hewan mati (cth: Orange Tabby Cat Figurine, Capybara)",def:"Miniature Orange Tabby Cat Figurine",styles:["Snap-On Gunmetal Tactical Armor + Micro Gatling","Brass Explorer Harness + Mini Saddle Pack","Matte Black Shoulder Guards + Brass Canisters","Stealth Recon Vest + Micro Visor"]},
+    restore:{ph:"Nama benda rusak / berkarat",def:"1980s Rusted Diecast Truck",conds:["Rusted & Corroded (Dry Crust)","Caked in Dried Mud & Dirt","Cracked, Scratched & Damaged","Weathered, Grimy & Sun-Faded"],styles:["Factory-Fresh Mint Restoration","Brushed Raw Metal Restoration","Collector Display Finish"]},
     antique:{ph:"Nama barang antik / kecil",def:"1920s Brass Pocket Watch",conds:["Heavy Rust & Patina Crust","Muddy & Grimy Workshop Find","Worn, Scratched & Sticky Mechanism"],styles:["Smooth Mechanical & Brushed Restore","Bright Polished Heritage Restore","Collector Workbench Restore"]},
     tinyfix:{ph:"Nama komponen kecil yang diperbaiki",def:"Broken Watch Gear",conds:["Snapped Joint & Loose Leg","Scratched & Chipped Mini Finish","Dusty & Bent Micro Hardware"],styles:["Precision Micro-Glue & Alignment","Hand-Finished Miniature Repair","Satisfying Tiny Workshop Fix"]},
-    slicing:{ph:"Nama blok / tekstur irisan",def:"Pastel Kinetic Sand & Wax Cube",conds:["Raw Uncut Textured Block","Densely Packed Multi-Layer Block"],styles:["Razor-Thin Clean ASMR Slicing","Rhythmic Cube & Strip Cutting","Slow Tactile Peel & Slice"]},
-    nature:{ph:"Nama pemandangan alam",def:"Misty Tropical Fern & Stream",conds:["Damp Morning / Post-Shower","Calm Breezy / Flowing Water"],styles:["Morning Dew & Soft Sunlight","Clear Stream & Moss Macro","Calm Forest Breeze"]},
-    rain:{ph:"Nama suasana hujan",def:"Rain on Tin Roof & 4x4 Cabin",styles:["Steady Downpour & Droplets","Cozy Shelter Reflections","Night Rain & Warm Light"]},
-    transform:{ph:"Nama objek -> bentuk transformasi",def:"1991 Suzuki Katana -> Samurai Mecha",conds:["Everyday Object / Gadget -> Mecha Creature","Classic Vehicle -> Bipedal Mecha","Mecha Animal -> Compact Vehicle"],styles:["Exposed Brass Clockwork & Micro-Pistons","Heavy Die-Cast Interlocking Panels","Tactical Matte & Anodized Joints"]},
-    carreview:{ph:"Nama mobil miniatur 1:64",def:"2025 Lamborghini Revuelto 1:64",conds:["Mint Collector Die-Cast","Custom Modified Build","Vintage Scale Model","Side-by-Side Stock vs Custom","Off-Road 4x4 Scale Build"],styles:["Warm Studio Macro Showcase","Mechanical & Suspension Focus","Paint Depth & Trim Macro Tour","Unboxing & First Touch Showcase"]},
-    realmod:{ph:"Nama mobil asli 1:1",def:"2025 Jetour T2 Boxy SUV",conds:["Boxy Off-Road Conversion","Full Exterior Livery Decal & Vinyl Wrap","Wheel, Lift Kit & Chunky A/T Tire Upgrade","Front Bullbar, Snorkel & Square LED Install","Interior Cockpit & Shifter Upgrade"],styles:["Real Home Garage Workshop","Professional Customizing Bay","Driveway DIY Build","Night Garage Work-Light Session"]},
-    realreview:{ph:"Nama mobil asli 1:1 yang direview",def:"2024 Toyota GR Yaris",conds:["Full 1:1 Walkaround, Hood Pop & Cold Start ASMR","Custom Exterior & Off-Road Build Showcase","Interior & Cockpit Tactile Tour","4x4 Undercarriage & Suspension Inspection","Paint Wash, Polish & Detailing ASMR"],styles:["Authentic Garage / Driveway Daylight","Golden Hour Rim-Lit Showcase","Moody Night Garage & LED Focus","Outdoor Gravel / Trail Walkaround"]},
-    engine:{ph:"Mobil/Motor/Miniatur",def:"2024 Honda Civic Type R FL5",conds:["1. Cold Start Mesin + Getaran & Asap Knalpot Tipis","2. Tes Kunci Kontak, Spidometer Sweep & Klakson/Lampu","3. Demo Lampu Pop-Up, Wiper, Sein & Saklar Kokpit","4. Uji Buka-Tutup Pintu, Kap Mesin, Bagasi & Kunci Sentral","5. Gated Manual Shifter Click + Gas Spontan (Revving ASMR)","6. Demo Miniatur 1:18/1:64 Berfungsi Penuh (Pintu, Lampu LED, Suspensi)","7. Motor 2-Tak / 4-Silinder Kick-Start & Suara Idle Halus","8. Engine Bay Inspection + Kipas Radiator & Belt Berputar","9. Full Pre-Drive Ritual (Door Open → Key Turn → Start → Shift)","10. Uji Suspensi, Setir Belok & Rem Cakram/Tangan Klik"],styles:["Garasi Rumah Asli (Cahaya Pagi Natural)","Garasi Malam Redup (Fokus Lampu Kerja & LED Kokpit)","Meja Kerja Matras Hijau (Untuk Miniatur 1:18 / 1:64 Berfungsi)","Driveway Terbuka Saat Golden Hour","Bengkel Klasik Industrial & Dinding Beton","Hujan Tipis di Luar Garasi (Ambient Cold Start)","Macro Close-Up Logam, Krom & Tombol Interior","Studio Minimalis Gelap (Fokus Cahaya Lampu & Jarum Spidometer)"]},
-    unboxing:{ph:"Hot Wheels / Diecast",def:"Hot Wheels 2024 Porsche 911 GT3 RS",conds:["1. Segel Blister Baru (Sayat Rapi Pakai Pisau Cutter)","2. Teknik Aseton / Card-Saver (Buka Blister Tanpa Merusak Karton)","3. Free-It-Friday Brutal Pop (Tarik & Sobek Cepat Super Renyah)","4. Unboxing Paket Kardus Shipping → Bubble Wrap → Blister","5. Unboxing Box Premium Akrilik (RLC / Mini GT / Kaido House)","6. Unboxing 3-Pack / Multi-Pack Sekaligus","7. Segel Blister Lawas Berdebu (Harta Karun Vintage / Thrift)","8. Buka → Metallic Tap → Rolling Test → Masuk Kotak Akrilik Display","9. Unboxing + Perbandingan Langsung dengan Versi Lama / Custom","10. Slow-Motion Sensory Unbox (Fokus Crinkle Mika & Kilau Cat Spectraflame)"],styles:["Meja Matras Hijau + Lampu Meja Hangat 3200K (ASMR Murni)","Overhead Flat-Lay Bersih (Fokus Gerakan Tangan & Mika)","Macro Close-Up Plastik Blister & Cat Metalik Spectraflame","Dark Desk Aesthetic (Lampu Samping Dramatis)","Meja Kayu Natural + Alas Karet Hitam","Meja Kolektor (Rak Display Mobil di Latar Blur / Bokeh)","Workshop Minimalis Putih + Cahaya Jendela Pagi Alami","Spotlight Tunggal Dramatis di Ruangan Gelap","Alas Kain Flanel Abu-Abu / Suede Lembut (Suara Redam & Elegan)","Sudut Rendah 30° Side-Rake (Fokus Roda Karet & Bayangan Tajam)","Vintage Desk Aesthetic (Alas Kulit Cokelat & Peralatan Kuningan)","Hujan Tipis di Jendela Samping (Cozy Unboxing ASMR)"]},
-    rcdrift:{ph:"Mobil RC Drift",def:"1:24 Nissan Z Proto RC Drift",conds:["1. Box Segel → Tes Servo/LED → FPV Chase Drift","2. Flash-Forward: FPV Drift di Detik 1 → Balik ke Unbox","3. Malam Hari / Lampu LED Penuh di Lantai Basah","4. Transisi Luar Ruangan (Beton Garasi / Aspal Halus)","5. Dual RC Tandem Drift (2 Mobil Saling Kejar)"],styles:["Lantai Beton Garasi Golden Hour (Cahaya Sore Hangat)","Aspal Malam Basah (Pantulan Lampu Belakang Merah Tajam)","Lantai Kayu / Keramik Ruang Tamu (Indoor High-Speed)","Parkiran Basement Lampu Neon Industrial","Track Mini dengan Cone Oranye & Pembatas Karet"]}
+    slicing:{ph:"Nama blok / tekstur berlapis",def:"Hard-Coated Matte Foam Layered Cube",conds:["Raw Uncut Multi-Layer Block","Densely Packed Translucent Block"],styles:["Razor-Thin Clean 45° ASMR Slicing","Rhythmic Strip & Cube Cutting","Slow Tactile Peel & Slice"]},
+    nature:{ph:"Nama pemandangan alam",def:"Misty Tropical Fern & Stream",conds:["Damp Morning / Post-Shower","Calm Breezy / Flowing Water"],styles:["Morning Dew & Falling Droplets","Clear Stream & Rippling Moss","Calm Forest Breeze Micro-Motion"]},
+    rain:{ph:"Nama suasana hujan",def:"Rain on Tin Roof & 4x4 Cabin",styles:["Steady Downpour & Splashing Droplets","Cozy Shelter Rippling Reflections","Night Rain & Warm Window Light"]},
+    transform:{ph:"Objek -> mekanisme kecil logis",def:"1991 Suzuki Katana Opening Hood & Wing Rails",conds:["Opening Engine Hood & Sliding Spoiler Rails","Hinged Door & Panel Mechanism","Locking Mechanical Latches & Gears"],styles:["Exposed Brass Hinges & Micro-Pistons","Heavy Die-Cast Interlocking Panels","Tactical Matte Anodized Joints"]},
+    carreview:{ph:"Nama mobil miniatur 1:64",def:"2025 Lamborghini Revuelto 1:64",conds:["Mint Collector Die-Cast","Custom Modified Build","Vintage Scale Model","Side-by-Side Stock vs Custom"],styles:["Dark Walnut Desk & Warm 3200K Side-Rake","Acrylic Display Base Showcase","Paint Depth & Trim Macro Tour","Black Leather Desk Mat Showcase"]},
+    realmod:{ph:"Nama mobil asli 1:1",def:"2025 Jetour T2 Boxy SUV",conds:["Pull Hood Latch & Engine Bay Inspection","Interior Cockpit Switch & Shifter Upgrade","Exterior Trim Snap & Door Thud Check","Wheel & Chunky A/T Tire Showcase"],styles:["Real Home Garage Workshop","Driveway DIY Daylight","Night Garage Work-Light Session"]},
+    realreview:{ph:"Nama mobil asli 1:1 yang direview",def:"2024 Toyota GR Yaris",conds:["Full 1:1 Walkaround, Hood Pop & Cold Start ASMR","Interior & Cockpit Tactile Tour","4x4 Undercarriage & Suspension Showcase","Paint Wash & Polish Reflection Tour"],styles:["Authentic Garage / Driveway Daylight","Golden Hour Rim-Lit Showcase","Moody Night Garage & LED Focus"]},
+    engine:{ph:"Mobil/Motor/Miniatur",def:"2024 Honda Civic Type R FL5",conds:["1. Cold Start Mesin + Getaran & Asap Knalpot Tipis","2. Tes Kunci Kontak, Spidometer Sweep & Lampu","3. Gated Manual Shifter Click + Revving ASMR","4. Demo Miniatur 1:18 Berfungsi (Pintu, LED, Suspensi)","5. Full Pre-Drive Ritual (Door → Key → Start → Shift)"],styles:["Garasi Rumah Asli (Cahaya Pagi Natural)","Garasi Malam Redup (Lampu Kerja & LED Kokpit)","Meja Kerja Matras Hijau (Miniatur Berfungsi)","Driveway Terbuka Golden Hour"]},
+    unboxing:{ph:"Hot Wheels / Diecast",def:"Hot Wheels 2024 Porsche 911 GT3 RS",conds:["1. Box Premium Akrilik (RLC / Mini GT / Kaido House)","2. Segel Blister Baru (Sayat Rapi Cutter)","3. Buka → Metallic Tap → Rolling Test → Display","4. Slow-Motion Sensory Unbox (Kilau Cat Spectraflame)"],styles:["Dark Walnut / Leather Desk Mat + 3200K Warm Lamp","Meja Matras Hijau + Lampu Meja 3200K","Acrylic Display Base + Spotlight Dramatis","Overhead Flat-Lay Bersih"]},
+    rcdrift:{ph:"Mobil RC Kolektor",def:"1:24 Nissan Z Proto RC Collector",conds:["1. Premium Acrylic Box Unbox (3d) → LED & Detail Review (7d)","2. Hardbox Unbox → Tes Lampu LED & Belok Servo","3. Unbox → Low-Angle Static Showcase di Meja Kolektor"],styles:["Meja Kayu Gelap / Alas Kulit Hitam + 3200K","Acrylic Display Base + Side-Rake Warm Light","Meja Matras Hijau + Lampu Meja Hangat","Garasi Rumah (Patokan Skala Nyata)"]}
   };
-  var cur="car",curEra="new",lastResult=null;
+
+  var cur="car",curEra="new",curDur="20",lastResult=null;
   function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
   var savedM=localStorage.getItem("kl_model")||"";
   if(savedM==="gpt-6.1-sol"||savedM==="gemini-2.5-flash")savedM="gemini-3.5-flash-lite";
   document.getElementById("apiKey").value=localStorage.getItem("kl_key")||"";
@@ -194,19 +381,39 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     curEra=e||"new";
     document.querySelectorAll(".era-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-era")===curEra);});
   }
+  function setDur(d){
+    curDur=String(d||"20");
+    document.querySelectorAll(".dur-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-dur")===curDur);});
+    var genBtn=document.getElementById("b");
+    if(genBtn&&!genBtn.disabled){
+      genBtn.textContent=(curDur==="10")?"Generate 10d Unbox + Review Pack":"Generate 20d Studio Pack (6 Adegan)";
+    }
+  }
   document.getElementById("eraNew").onclick=function(){setEra("new");};
   document.getElementById("eraOld").onclick=function(){setEra("old");};
+  document.getElementById("dur20").onclick=function(){setDur("20");};
+  document.getElementById("dur10").onclick=function(){setDur("10");};
+
+  document.getElementById("scOpt").onchange=function(){
+    if(this.value==="PREMIUM_UNBOX_10S") setDur("10");
+  };
 
   function syncForm(){
     var c=CFG[cur]||CFG.car;
     var subj=document.getElementById("subj");if(subj)subj.placeholder=c.ph;
     var cw=document.getElementById("condWrap"),cs=document.getElementById("cond");
-    if(cw&&cs){if(c.conds&&c.conds.length){cw.style.display="block";cs.innerHTML=c.conds.map(function(x,i){return '<option value="'+esc(x)+'">'+(i+1)+". "+esc(x)+'</option>';}).join("");}else{cw.style.display="none";}}
+    if(cw&&cs){
+      if(c.conds&&c.conds.length){
+        cw.style.display="block";
+        cs.innerHTML=c.conds.map(function(x,i){return '<option value="'+esc(x)+'">'+(i+1)+". "+esc(x)+'</option>';}).join("");
+      }else{cw.style.display="none";}
+    }
     var st=document.getElementById("st");
     if(st&&c.styles){
-      var autoOpt='<option value="AUTO_STYLE">0. AI Berpikir Mandiri (Rancang Gaya &amp; Tekstur Terbaik)</option>';
+      var autoOpt='<option value="AUTO_STYLE">0. AI Berpikir Mandiri (Gaya &amp; Latar Terbaik)</option>';
       st.innerHTML=autoOpt+c.styles.map(function(s,i){return '<option value="'+esc(s)+'">'+(i+1)+". "+esc(s)+'</option>';}).join("");
     }
+    setDur(curDur);
   }
   function setMode(m){
     cur=m||"car";
@@ -216,17 +423,24 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
   function copyText(txt,btn){
     if(!txt)return;
     var ok=function(){if(!btn)return;var o=btn.textContent;btn.textContent="Tersalin!";setTimeout(function(){btn.textContent=o;},1000);};
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(ok);}else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);ok();}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(ok);}
+    else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);ok();}
   }
   function getHist(){try{return JSON.parse(localStorage.getItem("kl_hist")||"[]")||[];}catch(e){return[];}}
   function saveHist(arr){var p=arr.filter(function(x){return !!x.pinned;}),u=arr.filter(function(x){return !x.pinned;});var m=p.concat(u).slice(0,50);try{localStorage.setItem("kl_hist",JSON.stringify(m));}catch(e){}}
+
   function renderResult(d){
     if(!d)return;
     lastResult=d;
     document.getElementById("outWrap").style.display="block";
     var prov=(d._provider==="jarvis")?"via Jarvis":"via Gemini";
     var bp=d._bp?(" • BP "+d._bp):"";
-    document.getElementById("aiBadge").textContent=prov+bp;
+    var durLbl=d._duration?(" • "+d._duration+"d"):"";
+    document.getElementById("aiBadge").textContent=prov+bp+durLbl;
+
+    var pCount=Array.isArray(d.prompts)?d.prompts.length:0;
+    document.getElementById("sbTitle").textContent="0. Prompt Storyboard "+(pCount===4?"4-Panel (10d)":"6-Panel (20d)");
+    document.getElementById("promptsTitle").textContent="2. "+pCount+" Prompt Gambar, Video & I2V";
 
     var idBox=document.getElementById("outIdentity");
     if(d.identity){idBox.style.display="block";idBox.textContent="MASTER IDENTITY SPEC: "+d.identity;}else{idBox.style.display="none";}
@@ -235,25 +449,34 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     document.getElementById("outStory").textContent=(d.story||d.raw||"")+(d.sfx?"\n\n[CAPCUT SFX]\n"+d.sfx:"");
     document.getElementById("outTag").textContent=d.tag||"";
     document.getElementById("outScript").textContent=d.script||"";
+
     var box=document.getElementById("outPrompts");box.innerHTML="";
     (Array.isArray(d.prompts)?d.prompts:[]).forEach(function(p,idx){
       var im=(p&&p.img)||"",vd=(p&&p.vid)||"",i2=(p&&p.i2v)||vd;
       var card=document.createElement("div");card.className="pitem";
-      card.innerHTML='<div class="lbl">Adegan '+(idx+1)+' - Gambar</div><pre class="v-im">'+esc(im)+'</pre><button type="button" class="cp cp-b">Copy Gambar '+(idx+1)+'</button>'+
-        '<div class="lbl">Video (T2V)</div><pre class="v-vd">'+esc(vd)+'</pre><button type="button" class="cp">Copy Video '+(idx+1)+'</button>'+
-        '<div class="lbl">I2V Motion</div><pre class="v-i2">'+esc(i2)+'</pre><button type="button" class="cp cp-g">Copy I2V '+(idx+1)+'</button>';
+      card.innerHTML='<div class="phead"><span>Adegan '+(idx+1)+'</span><span style="font-size:10px;color:#9a9aa6">Siap Salin</span></div>'+
+        '<div class="lbl">Gambar (Still)</div><pre class="v-im">'+esc(im)+'</pre>'+
+        '<div class="lbl">Video (T2V)</div><pre class="v-vd">'+esc(vd)+'</pre>'+
+        '<div class="lbl">I2V Motion</div><pre class="v-i2">'+esc(i2)+'</pre>'+
+        '<div class="cp-row">'+
+          '<button type="button" class="cp cp-b">Copy Gambar</button>'+
+          '<button type="button" class="cp">Copy Video</button>'+
+          '<button type="button" class="cp cp-g">Copy I2V</button>'+
+        '</div>';
       var bs=card.querySelectorAll("button");
       bs[0].onclick=function(){copyText(card.querySelector(".v-im").textContent,bs[0]);};
       bs[1].onclick=function(){copyText(card.querySelector(".v-vd").textContent,bs[1]);};
       bs[2].onclick=function(){copyText(card.querySelector(".v-i2").textContent,bs[2]);};
       box.appendChild(card);
     });
+    document.getElementById("outWrap").scrollIntoView({behavior:"smooth",block:"start"});
   }
+
   function drawHist(){
     var box=document.getElementById("hList");if(!box)return;
     var q=((document.getElementById("hSearch")&&document.getElementById("hSearch").value)||"").toLowerCase().trim();
     var list=getHist().filter(function(it){return !q||(String(it.title||"").toLowerCase().indexOf(q)!==-1||String(it.badge||"").toLowerCase().indexOf(q)!==-1);});
-    if(!list.length){box.innerHTML='<div style="color:#8e8e93;font-size:12px">Belum ada riwayat.</div>';return;}
+    if(!list.length){box.innerHTML='<div style="color:#9a9aa6;font-size:12px">Belum ada riwayat.</div>';return;}
     box.innerHTML="";
     list.forEach(function(it){
       var item=document.createElement("div");item.className="hitem";
@@ -269,6 +492,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     var go=(typeof open==="boolean")?open:!drw.classList.contains("open");
     drw.classList.toggle("open",go);ov.classList.toggle("open",go);if(go)drawHist();
   }
+
   document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){setMode(t.getAttribute("data-mode"));};});
   document.getElementById("btnRnd").onclick=function(){
     var rb=this,inp=document.getElementById("subj");
@@ -292,16 +516,18 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
           if(seen.indexOf(d.idea)===-1)seen.unshift(d.idea);
           try{localStorage.setItem(seenKey,JSON.stringify(seen.slice(0,50)));}catch(e){}
         }else{
-          var pNew=["2025 Lamborghini Revuelto","2024 Porsche 911 GT3 RS (992)","2025 Jetour T2 Boxy SUV","2024 Toyota GR Yaris","2024 Honda Civic Type R FL5","2025 Tesla Cybertruck","2024 BMW M3 Touring"];
-          var pOld=["1991 White Suzuki Katana SJ410","1994 Nissan Skyline GT-R R32","1967 Ford Mustang Fastback","1986 Toyota AE86 Sprinter Trueno","1970 Dodge Charger R/T","1993 Mazda RX-7 FD3S"];
-          var pool=(curEra==="new")?pNew:pOld;
+          var pBeast=["Miniature Orange Tabby Cat Figurine","Miniature Capybara Figurine","Miniature Snowy Owl Figurine","Miniature Red Panda Figurine","Miniature Highland Cow Figurine"];
+          var pNew=["2025 Lamborghini Revuelto","2024 Porsche 911 GT3 RS (992)","2025 Jetour T2 Boxy SUV","2024 Toyota GR Yaris","2024 Honda Civic Type R FL5"];
+          var pOld=["1991 White Suzuki Katana SJ410","1994 Nissan Skyline GT-R R32","1967 Ford Mustang Fastback","1986 Toyota AE86 Sprinter Trueno"];
+          var pool=(cur==="beast")?pBeast:(curEra==="new"?pNew:pOld);
           inp.value=pool[Math.floor(Math.random()*pool.length)];
         }
       })
       .catch(function(){
-        var pNew=["2025 Lamborghini Revuelto","2024 Porsche 911 GT3 RS (992)","2025 Jetour T2 Boxy SUV","2024 Toyota GR Yaris"];
-        var pOld=["1991 White Suzuki Katana SJ410","1994 Nissan Skyline GT-R R32","1967 Ford Mustang Fastback","1986 Toyota AE86 Sprinter Trueno"];
-        var pool=(curEra==="new")?pNew:pOld;
+        var pBeast=["Miniature Orange Tabby Cat Figurine","Miniature Capybara Figurine","Miniature Snowy Owl Figurine"];
+        var pNew=["2025 Lamborghini Revuelto","2024 Porsche 911 GT3 RS (992)","2025 Jetour T2 Boxy SUV"];
+        var pOld=["1991 White Suzuki Katana SJ410","1994 Nissan Skyline GT-R R32","1967 Ford Mustang Fastback"];
+        var pool=(cur==="beast")?pBeast:(curEra==="new"?pNew:pOld);
         inp.value=pool[Math.floor(Math.random()*pool.length)];
       })
       .finally(function(){rb.disabled=false;rb.textContent=old;});
@@ -316,13 +542,12 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
   document.getElementById("btnCpScript").onclick=function(){copyText(document.getElementById("outScript").textContent,this);};
   document.getElementById("btnCpAll").onclick=function(){
     if(!lastResult)return;
-    var d=lastResult;
-    var txt=[];
+    var d=lastResult,txt=[];
     if(d.identity)txt.push("=== MASTER IDENTITY SPEC ===\n"+d.identity);
-    if(d.storyboardPrompt)txt.push("=== PROMPT STORYBOARD 6-PANEL ===\n"+d.storyboardPrompt);
+    if(d.storyboardPrompt)txt.push("=== PROMPT STORYBOARD ===\n"+d.storyboardPrompt);
     if(d.story)txt.push("=== LOOP HOOK, STORYBOARD & CHECKLIST ===\n"+d.story);
     if(Array.isArray(d.prompts)){
-      txt.push("=== 6 PROMPT GAMBAR / VIDEO / I2V ===\n"+d.prompts.map(function(p,i){
+      txt.push("=== PROMPT GAMBAR / VIDEO / I2V ===\n"+d.prompts.map(function(p,i){
         return "Adegan "+(i+1)+"\n[Gambar] "+(p.img||"")+"\n[Video T2V] "+(p.vid||"")+"\n[I2V Motion] "+(p.i2v||"");
       }).join("\n\n"));
     }
@@ -338,7 +563,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
     var style=document.getElementById("st").value||"AUTO_STYLE";
     var scOpt=document.getElementById("scOpt").value||"AUTO";
     var bpLock=document.getElementById("bpLock").value||"AUTO";
-    var captionOpt=document.getElementById("captionOpt").value||"yes";
+    var captionOpt=document.getElementById("captionOpt").value||"no";
     var extraNote=(document.getElementById("extraNote").value||"").trim();
     var old=btn.textContent;btn.disabled=true;
     var sec=0;var iv=setInterval(function(){sec++;btn.textContent="Meracik Studio Pack... ("+sec+"d)";},1000);
@@ -346,7 +571,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
-        mode:cur,subj:subj,cond:cond,style:style,scOpt:scOpt,
+        mode:cur,duration:curDur,subj:subj,cond:cond,style:style,scOpt:scOpt,
         bpLock:bpLock,captionOpt:captionOpt,extraNote:extraNote,
         apiKey:document.getElementById("apiKey").value,
         model:document.getElementById("apiModel").value
@@ -358,7 +583,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
         if(d&&d.prompts){
           var h=getHist();
           var src=d._provider==="jarvis"?"Jarvis":"Gemini";
-          h.unshift({id:"h_"+Date.now(),title:subj,badge:(BADGES[cur]||cur)+" | BP "+(d._bp||"?")+" | "+src,mode:cur,data:d,pinned:false});
+          h.unshift({id:"h_"+Date.now(),title:subj,badge:(BADGES[cur]||cur)+" | "+(d._duration||curDur)+"d | BP "+(d._bp||"?")+" | "+src,mode:cur,data:d,pinned:false});
           saveHist(h);
         }
       })
@@ -370,4 +595,3 @@ pre{white-space:pre-wrap;word-break:break-word;background:#000;padding:10px;bord
 </script>
 </body>
 </html>
-
