@@ -294,6 +294,13 @@ pre{
     <option value="FIELD_TEST">7. Buka/Rakit + Uji Fungsi Nyata (Rolling/LED)</option>
   </select>
 
+  <label for="aiProvider">Otak AI (Provider)</label>
+  <select id="aiProvider">
+    <option value="auto">Auto (Gemini → Fallback Jarvis)</option>
+    <option value="jarvis">Jarvis (gpt-6.1-sol)</option>
+    <option value="gemini">Gemini</option>
+  </select>
+
   <label for="extraNote">Detail Tambahan (Opsional)</label>
   <input id="extraNote" placeholder="cth: lampu meja 3200K kiri, alas kulit hitam, kotak akrilik...">
 
@@ -505,6 +512,7 @@ pre{
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         action:"idea",mode:cur,era:curEra,recentIdeas:seen,
+        provider:document.getElementById("aiProvider").value,
         apiKey:document.getElementById("apiKey").value,
         model:document.getElementById("apiModel").value
       })
@@ -573,6 +581,7 @@ pre{
       body:JSON.stringify({
         mode:cur,duration:curDur,subj:subj,cond:cond,style:style,scOpt:scOpt,
         bpLock:bpLock,captionOpt:captionOpt,extraNote:extraNote,
+        provider:document.getElementById("aiProvider").value,
         apiKey:document.getElementById("apiKey").value,
         model:document.getElementById("apiModel").value
       })
