@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
 
     const key = (apiKey || process.env.AI_API_KEY || "").trim();
     const jarvisKey = (process.env.JARVIS_API_KEY || "").trim();
-    const jarvisUrl = (process.env.JARVIS_API_URL || "").trim();
+    let jarvisUrl = (process.env.JARVIS_API_URL || "https://jarvisai.to/v1/responses").trim();
     const jarvisModel = (process.env.JARVIS_MODEL || "gpt-6.1-sol").trim();
 
     if (!key && (!jarvisKey || !jarvisUrl)) {
@@ -41,15 +41,21 @@ module.exports = async function handler(req, res) {
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent?key=${encodeURIComponent(key)}`;
 
     async function callJarvis(promptText, isJson, temp) {
-      if (!jarvisKey || !jarvisUrl) return { ok: false, error: "JARVIS_API_KEY atau JARVIS_API_URL belum diisi di Vercel." };
+      if (!jarvisKey) return { ok: false, error: "JARVIS_API_KEY belum diisi di Vercel." };
+
+      // Otomatis ubah ke endpoint /v1/responses yang diwajibkan jarvisai.to
+      let endpoint = jarvisUrl.replace(/\/chat\/completions\/?$/i, "/responses");
+      if (!/\/responses\/?$/i.test(endpoint)) {
+        endpoint = endpoint.replace(/\/+$/, "") + "/responses";
+      }
+
       const body = {
         model: jarvisModel,
-        messages: [{ role: "user", content: promptText }],
+        input: promptText,
         temperature: temp
       };
-      if (isJson) body.response_format = { type: "json_object" };
 
-      const jRes = await fetch(jarvisUrl, {
+      const jRes = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -69,7 +75,19 @@ module.exports = async function handler(req, res) {
       if (!jRes.ok) {
         return { ok: false, status: jRes.status, error: jData?.error?.message || JSON.stringify(jData) };
       }
-      const txt = jData?.choices?.[0]?.message?.content || "";
+
+      let txt = "";
+      if (typeof jData?.output_text === "string" && jData.output_text) {
+        txt = jData.output_text;
+      } else if (Array.isArray(jData?.output)) {
+        txt = jData.output
+          .flatMap(item => Array.isArray(item?.content) ? item.content : [])
+          .map(c => c?.text || "")
+          .join("");
+      } else if (jData?.choices?.[0]?.message?.content) {
+        txt = jData.choices[0].message.content;
+      }
+
       return { ok: true, text: txt, provider: "jarvis" };
     }
 
@@ -114,7 +132,7 @@ module.exports = async function handler(req, res) {
           return { ok: true, text: txt, provider: "gemini" };
         }
 
-        if (pref === "auto" && (lastRes.status === 503 || lastRes.status === 429) && jarvisKey && jarvisUrl) {
+        if (pref === "auto" && (lastRes.status === 503 || lastRes.status === 429) && jarvisKey) {
           const jOut = await callJarvis(promptText, isJson, temp);
           if (jOut.ok) return jOut;
           return {
