@@ -57,7 +57,15 @@ module.exports = async function handler(req, res) {
         },
         body: JSON.stringify(body)
       });
-      const jData = await jRes.json();
+
+      const jText = await jRes.text();
+      let jData = {};
+      try {
+        jData = JSON.parse(jText);
+      } catch (e) {
+        return { ok: false, status: jRes.status, error: "Jarvis mengembalikan non-JSON (HTTP " + jRes.status + "):\n" + jText.slice(0, 500) };
+      }
+
       if (!jRes.ok) {
         return { ok: false, status: jRes.status, error: jData?.error?.message || JSON.stringify(jData) };
       }
@@ -82,14 +90,21 @@ module.exports = async function handler(req, res) {
             : { temperature: temp }
         };
 
-        let lastRes, lastData;
+        let lastRes, lastData = {};
         for (let attempt = 0; attempt < 3; attempt++) {
           lastRes = await fetch(apiUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(bodyObj)
           });
-          lastData = await lastRes.json();
+
+          const gText = await lastRes.text();
+          try {
+            lastData = JSON.parse(gText);
+          } catch (e) {
+            return { ok: false, status: lastRes.status, raw: "Gemini mengembalikan non-JSON (HTTP " + lastRes.status + "):\n" + gText.slice(0, 500) };
+          }
+
           if (lastRes.ok || (lastRes.status !== 503 && lastRes.status !== 429)) break;
           await new Promise(r => setTimeout(r, 1500));
         }
