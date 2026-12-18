@@ -43,7 +43,6 @@ module.exports = async function handler(req, res) {
     async function callJarvis(promptText, isJson, temp) {
       if (!jarvisKey) return { ok: false, error: "JARVIS_API_KEY belum diisi di Vercel." };
 
-      // Otomatis ubah ke endpoint /v1/responses yang diwajibkan jarvisai.to
       let endpoint = jarvisUrl.replace(/\/chat\/completions\/?$/i, "/responses");
       if (!/\/responses\/?$/i.test(endpoint)) {
         endpoint = endpoint.replace(/\/+$/, "") + "/responses";
@@ -52,7 +51,8 @@ module.exports = async function handler(req, res) {
       const body = {
         model: jarvisModel,
         input: promptText,
-        temperature: temp
+        temperature: temp,
+        stream: true
       };
 
       const jRes = await fetch(endpoint, {
@@ -65,30 +65,69 @@ module.exports = async function handler(req, res) {
       });
 
       const jText = await jRes.text();
-      let jData = {};
-      try {
-        jData = JSON.parse(jText);
-      } catch (e) {
-        return { ok: false, status: jRes.status, error: "Jarvis mengembalikan non-JSON (HTTP " + jRes.status + "):\n" + jText.slice(0, 500) };
-      }
 
       if (!jRes.ok) {
-        return { ok: false, status: jRes.status, error: jData?.error?.message || JSON.stringify(jData) };
+        try {
+          const errObj = JSON.parse(jText);
+          return { ok: false, status: jRes.status, error: errObj?.error?.message || jText.slice(0, 500) };
+        } catch (e) {
+          return { ok: false, status: jRes.status, error: "HTTP " + jRes.status + ":\n" + jText.slice(0, 500) };
+        }
       }
 
+      // Parse SSE streaming response from Responses API
       let txt = "";
-      if (typeof jData?.output_text === "string" && jData.output_text) {
-        txt = jData.output_text;
-      } else if (Array.isArray(jData?.output)) {
-        txt = jData.output
-          .flatMap(item => Array.isArray(item?.content) ? item.content : [])
-          .map(c => c?.text || "")
-          .join("");
-      } else if (jData?.choices?.[0]?.message?.content) {
-        txt = jData.choices[0].message.content;
+      let finalFull = "";
+      const lines = jText.split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) continue;
+        const payload = trimmed.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        try {
+          const ev = JSON.parse(payload);
+          if (ev.type === "response.output_text.delta" && typeof ev.delta === "string") {
+            txt += ev.delta;
+          } else if (ev.type === "response.output_text.done" && typeof ev.text === "string" && !txt) {
+            txt = ev.text;
+          } else if (ev.type === "response.completed" && ev.response) {
+            if (typeof ev.response.output_text === "string" && ev.response.output_text) {
+              finalFull = ev.response.output_text;
+            } else if (Array.isArray(ev.response.output)) {
+              const extracted = ev.response.output
+                .flatMap(item => Array.isArray(item?.content) ? item.content : [])
+                .map(c => c?.text || "")
+                .join("");
+              if (extracted) finalFull = extracted;
+            }
+          } else if (ev.choices?.[0]?.delta?.content) {
+            txt += ev.choices[0].delta.content;
+          }
+        } catch (e) {
+          // ignore malformed SSE chunk
+        }
       }
 
-      return { ok: true, text: txt, provider: "jarvis" };
+      const resultText = (finalFull || txt || "").trim();
+      if (!resultText) {
+        // Fallback jika server mengembalikan JSON non-SSE
+        try {
+          const jData = JSON.parse(jText);
+          if (typeof jData?.output_text === "string" && jData.output_text) {
+            return { ok: true, text: jData.output_text, provider: "jarvis" };
+          }
+          if (Array.isArray(jData?.output)) {
+            const ext = jData.output
+              .flatMap(item => Array.isArray(item?.content) ? item.content : [])
+              .map(c => c?.text || "")
+              .join("");
+            if (ext) return { ok: true, text: ext, provider: "jarvis" };
+          }
+        } catch (e) {}
+        return { ok: false, status: jRes.status, error: "Respons stream Jarvis kosong:\n" + jText.slice(0, 500) };
+      }
+
+      return { ok: true, text: resultText, provider: "jarvis" };
     }
 
     async function callGeminiWithFallback(promptText, isJson, temp) {
